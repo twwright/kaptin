@@ -1,55 +1,57 @@
 <p align="center">
-  <img src="https://getkap.co/static/favicon/kap.svg" height="64">
-  <h3 align="center">Kap</h3>
-  <p align="center">An open-source screen recorder built with web technology<p>
-  <p align="center"><a href="https://circleci.com/gh/wulkano/kap"><img src="https://circleci.com/gh/wulkano/Kap.svg?style=shield" alt="Build Status"></a> <a href="https://github.com/sindresorhus/xo"><img src="https://img.shields.io/badge/code_style-XO-5ed9c7.svg" alt="XO code style"></a></p>
+  <img src="design/kaptin/final/icon-dark.svg" height="96" alt="Kaptin icon: four white corner brackets framing a red record light">
+  <h3 align="center">Kaptin</h3>
+  <p align="center">Kap, kept alive: a native Apple silicon screen recorder</p>
 </p>
 
-[![SWUbanner](https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/banner2-direct.svg)](https://vshymanskyy.github.io/StandWithUkraine/)
+Kaptin is a fork of [Kap](https://github.com/wulkano/kap) 3.6.0 by Wulkano. Kap is no longer maintained. On current macOS it shows *Support Ending for Intel-based Apps*, and on machines without Rosetta it fails with `Unknown system error -86`. Kaptin keeps Kap's interface, plugins and settings, and fixes what broke.
 
-## Get Kap
+## What's different from Kap 3.6.0
 
-Download the latest release:
+**Runs natively on Apple silicon.** Kap's arm64 build still contained eight x86_64-only helper programs: ffmpeg, gifsicle, and the window-list, audio-device, open-with, app-icon and screen-permission helpers. Kaptin builds every helper from source (`native/`, with sources and licences in [native/NOTICE.md](native/NOTICE.md)). The build fails if anything in the app lacks an arm64 slice.
 
-- [Apple silicon](https://getkap.co/api/download/arm64)
-- [Intel](https://getkap.co/api/download/x64)
+**macOS fixes**
+- Screen Recording permission is checked with `CGPreflightScreenCaptureAccess` and requested with `CGRequestScreenCaptureAccess`. This fixes the startup crash and the false "cannot record" warnings.
+- The recorder gets 20 seconds to start instead of 5, and one automatic retry ("Could not start recording within 5 seconds").
+- Quitting no longer hangs when the recorder stops responding ("can only be quit from Activity Monitor").
+- Permission dialogs point to System Settings.
 
-Or install with [Homebrew-Cask](https://caskroom.github.io):
+**Faster**
+- The capture-area selector opens immediately. A ready window per display is kept hidden instead of building a new one on each click.
+- The menu bar icon appears before the rest of start-up runs.
+- Menus no longer start helper programs on every click. Audio devices and app icons are cached, and the window list is built when its menu opens.
+- Exports seek straight to the trimmed range instead of decoding from the start of the recording. WebM encoding uses multiple threads. Editor previews of HEVC files are converted on the media engine.
 
-```sh
-brew install --cask kap
+**Private.** Kap's Sentry error reporting, analytics switch and auto-updater are gone. Kaptin sends nothing anywhere. Errors are logged locally and can be copied from the error dialog.
+
+**Easy to switch.** On first launch Kaptin copies your Kap preferences and installed plugins; Kap's own files are left alone. Kap plugins keep working: Kaptin reports a 3.x version for plugin compatibility, and handles both `kaptin://` and `kap://` links.
+
+## Use
+
+Click the menu bar icon to choose an area to record, then press record. Click the icon again to stop.
+
+> Tip: while recording, Option-click the menu bar icon to pause, or right-click for more options.
+
+The first launch asks for Screen Recording access. Allow Kaptin in **System Settings › Privacy & Security › Screen & System Audio Recording**, then reopen it.
+
+## Build
+
+Requirements: macOS 13 or later on Apple silicon, Xcode Command Line Tools (for `swiftc`), Node 22 or later, Yarn 1.
+
+```bash
+yarn install         # also builds the native helpers (native/build.sh) and installs them
+yarn dist            # → dist/Kaptin-<version>-arm64.dmg
+yarn run pack        # → dist/mac-arm64/Kaptin.app, without a DMG
 ```
 
-## How To Use Kap
+Other scripts: `yarn start` (run from source), `yarn build-native` (rebuild the helpers; `ARCHS="arm64 x86_64"` makes them universal), `yarn icons` (regenerate the icon and tray images from `design/kaptin`), `yarn test:main` (converter and recording tests).
 
-Click the menu bar icon to bring up the screen recorder. After selecting what portion of the screen you'd like to record, hit the record button to start recording. Click the menu bar icon again to stop the recording.
+Builds are ad-hoc signed, which is enough to run on the Mac that built them. macOS ties Screen Recording access to the signature, so after installing a new build you may need to switch Kaptin off and on again in System Settings. To distribute Kaptin, set `build.mac.identity` to a Developer ID, turn `hardenedRuntime` back on, and notarize.
 
-> Tip: While recording, Option-click the menu bar icon to pause or right-click for more options.
+## Brand
 
-## Contribute
+The mark frames a capture area with four corner brackets and puts a red record light in the middle. It uses the same pixel-block system as Theseus. Sources: `design/kaptin/marks.py` (explorations), `brand.py` (SVG set and `final/index.html`), and `render.swift` (app icon and menu bar images).
 
-Read the [contribution guide](contributing.md).
+## Licence
 
-## Plugins
-
-For more info on how to create plugins, read the [plugins docs](docs/plugins.md).
-
-## Dev builds
-
-Download [`main`](https://kap-artifacts.now.sh/main) or builds for any other branch using: `https://kap-artifacts.now.sh/<branch>`. Note that these builds are unsupported and may have issues.
-
-## Related Repositories
-
-- [Website](https://github.com/wulkano/kap-website)
-- [Aperture](https://github.com/wulkano/aperture)
-
-## Newsletter
-
-[Subscribe](http://eepurl.com/ch90_1)
-
-## Thanks
-
-- [▲ Vercel](https://vercel.com/) for fast deployments served from the edge, hosting our website, downloads, and updates.
-- [● CircleCI](https://circleci.com/) for supporting the open source community and making our builds fast and reliable.
-- [△ Sentry](https://sentry.io/) for letting us know when Kap isn't behaving and helping us eradicate said behaviour.
-- Our [contributors](https://github.com/wulkano/kap/contributors) who help maintain Kap and make screen recording and sharing easy.
+MIT, like Kap. Kap is copyright © Wulkano. See [LICENSE.md](LICENSE.md) and [native/NOTICE.md](native/NOTICE.md) for the bundled helpers.
