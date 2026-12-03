@@ -1,5 +1,5 @@
 import fs from 'fs';
-import {app, clipboard} from 'electron';
+import {app} from 'electron';
 import {EventEmitter} from 'events';
 import {ConversionOptions, Format} from './common/types';
 import {Video} from './video';
@@ -9,8 +9,7 @@ import {notify} from './utils/notifications';
 import PCancelable from 'p-cancelable';
 import prettyBytes from 'pretty-bytes';
 import TypedEventEmitter from 'typed-emitter';
-
-const plist = require('plist');
+import {copyFilesToClipboard} from './utils/copy-files-to-clipboard';
 
 // A conversion object describes the process of converting a video or recording
 // using ffmpeg that can then be shared multiple times using Share plugins
@@ -62,8 +61,19 @@ export default class Conversion extends (EventEmitter as new () => TypedEventEmi
     return this.fromId(id) ?? new Conversion(video, format, options);
   }
 
-  copy = () => {
-    clipboard.writeBuffer('NSFilenamesPboardType', Buffer.from(plist.build([this.convertedFilePath])));
+  copy = async () => {
+    if (!this.convertedFilePath) {
+      return;
+    }
+
+    try {
+      await copyFilesToClipboard([this.convertedFilePath]);
+    } catch (error) {
+      console.error('Could not copy the file to the clipboard', error);
+      notify({body: 'The file could not be copied to the clipboard', title: app.name});
+      return;
+    }
+
     notify({
       body: 'The file has been copied to the clipboard',
       title: app.name

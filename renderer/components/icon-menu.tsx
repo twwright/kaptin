@@ -1,6 +1,7 @@
 import {MenuItemConstructorOptions} from 'electron';
 import React, {FunctionComponent, useRef} from 'react';
 import {SvgProps} from 'vectors/svg';
+import remote from '../utils/remote';
 
 type MenuProps = {
   onOpen: (options: {x: number; y: number}) => void;
@@ -27,8 +28,7 @@ const IconMenu: FunctionComponent<IconMenuProps> = props => {
         y: Math.round(bottom)
       });
     } else {
-      const {api} = require('electron-util');
-      const menu = api.Menu.buildFromTemplate(props.template);
+      const menu = remote.Menu.buildFromTemplate(props.template);
       menu.popup({
         x: Math.round(left),
         y: Math.round(bottom)

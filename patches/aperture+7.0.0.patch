@@ -1,0 +1,102 @@
+diff --git a/node_modules/aperture/index.d.ts b/node_modules/aperture/index.d.ts
+index 51162c6..ca8232c 100644
+--- a/node_modules/aperture/index.d.ts
++++ b/node_modules/aperture/index.d.ts
+@@ -64,9 +64,9 @@ export type RecordingOptions = {
+ 
+ export type Recorder = {
+ 	/**
+-	Returns a `Promise` that fullfills when the recording starts or rejects if the recording didn't start after 5 seconds.
++	Returns a `Promise` that fullfills with the path of the recording file when the recording starts, or rejects if the recording didn't start after 20 seconds (Kaptin patch).
+ 	*/
+-	startRecording: (options?: RecordingOptions) => Promise<void>;
++	startRecording: (options?: RecordingOptions) => Promise<string>;
+ 
+ 	/**
+ 	`Promise` that fullfills with the path to the screen recording file when it's ready. This will never reject.
+diff --git a/node_modules/aperture/index.js b/node_modules/aperture/index.js
+index 65bdda6..848e2cd 100644
+--- a/node_modules/aperture/index.js
++++ b/node_modules/aperture/index.js
+@@ -6,7 +6,6 @@ import {execa} from 'execa';
+ import {temporaryFile} from 'tempy';
+ import {assertMacOSVersionGreaterThanOrEqualTo} from 'macos-version';
+ import fileUrl from 'file-url';
+-import {fixPathForAsarUnpack} from 'electron-util/node';
+ import delay from 'delay';
+ 
+ const log = debuglog('aperture');
+@@ -14,7 +13,14 @@ const getRandomId = () => Math.random().toString(36).slice(2, 15);
+ 
+ const dirname_ = path.dirname(url.fileURLToPath(import.meta.url));
+ // Workaround for https://github.com/electron/electron/issues/9459
+-const BINARY = path.join(fixPathForAsarUnpack(dirname_), 'aperture');
++// Kaptin: electron-util 0.18's fixPathForAsarUnpack only rewrites the path when process.argv[1] mentions
++// app.asar, which is never the case in a packaged app, so the binary was looked up inside the archive
++// (spawn ENOTDIR). Rewrite the path itself.
++const BINARY = path.join(dirname_.replace(`app.asar${path.sep}`, `app.asar.unpacked${path.sep}`), 'aperture');
++
++// Kaptin: 5 s was too short on recent macOS, especially on the first recording after login or a
++// permission change (wulkano/kap#921, #1063). Kaptin also retries a timed-out start once.
++const RECORDER_START_TIMEOUT_MS = 20_000;
+ 
+ const supportsHevcHardwareEncoding = (() => {
+ 	const cpuModel = os.cpus()[0].model;
+@@ -116,18 +122,21 @@ class Recorder {
+ 					return;
+ 				}
+ 
+-				const error = new Error('Could not start recording within 5 seconds');
++				const error = new Error(`Could not start recording within ${RECORDER_START_TIMEOUT_MS / 1000} seconds`);
+ 				error.code = 'RECORDER_TIMEOUT';
+ 				this.recorder.kill();
+ 				delete this.recorder;
+ 				reject(error);
+-			}, 5000);
++			}, RECORDER_START_TIMEOUT_MS);
+ 
+ 			(async () => {
+ 				try {
+ 					await this.waitForEvent('onStart');
+ 					clearTimeout(timeout);
+-					setTimeout(resolve, 1000);
++					// Kaptin: resolve with the file path, as aperture 6 did, so the recording can be recovered.
++					setTimeout(() => {
++						resolve(this.tmpPath);
++					}, 1000);
+ 				} catch (error) {
+ 					reject(error);
+ 				}
+@@ -138,21 +147,27 @@ class Recorder {
+ 				return this.tmpPath;
+ 			})();
+ 
+-			this.recorder = execa(BINARY, [
++			const recorder = execa(BINARY, [
+ 				'record',
+ 				'--process-id',
+ 				this.processId,
+ 				JSON.stringify(recorderOptions),
+ 			]);
++			this.recorder = recorder;
+ 
+-			this.recorder.catch(error => {
++			recorder.catch(error => {
+ 				clearTimeout(timeout);
+-				delete this.recorder;
++				// Kaptin: a timed-out attempt is killed and can reject after a retry has started;
++				// only clear the reference if it is still this attempt's recorder.
++				if (this.recorder === recorder) {
++					delete this.recorder;
++				}
++
+ 				reject(error);
+ 			});
+ 
+-			this.recorder.stdout.setEncoding('utf8');
+-			this.recorder.stdout.on('data', log);
++			recorder.stdout.setEncoding('utf8');
++			recorder.stdout.on('data', log);
+ 		});
+ 	}
+ 

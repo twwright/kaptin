@@ -1,6 +1,6 @@
-import {remote} from 'electron';
 import {useEffect, useRef} from 'react';
 import {resizeKeepingCenter} from 'utils/window';
+import remote from '../../utils/remote';
 
 const CONVERSION_WIDTH = 370;
 const CONVERSION_HEIGHT = 392;

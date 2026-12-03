@@ -1,4 +1,5 @@
 import {useCallback} from 'react';
+import remote from '../utils/remote';
 
 interface UseConfirmationOptions {
   message: string;
@@ -12,9 +13,7 @@ export const useConfirmation = (
   options: UseConfirmationOptions
 ) => {
   return useCallback(() => {
-    const {dialog, remote} = require('electron-util').api;
-
-    const buttonIndex = dialog.showMessageBoxSync(remote.getCurrentWindow(), {
+    const buttonIndex = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
       type: 'question',
       buttons: [
         options.confirmButtonText,

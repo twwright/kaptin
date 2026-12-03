@@ -17,7 +17,7 @@ const stopPropagation = event => {
   event.stopPropagation();
 };
 
-const Svg: FunctionComponent<SvgProps> = props => {
+const Svg: FunctionComponent<React.PropsWithChildren<SvgProps>> = props => {
   const {
     fill,
     size,

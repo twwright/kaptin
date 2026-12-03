@@ -37,7 +37,6 @@ const createCropperWindow = ({x, y, width, height}: Electron.Rectangle) => {
     show: false,
     webPreferences: {
       nodeIntegration: true,
-      enableRemoteModule: true,
       contextIsolation: false
     }
   });
@@ -379,7 +378,7 @@ const isWarmCropper = (window: BrowserWindow) => [...warmCroppers.values()].some
 
 app.on('browser-window-created', (_, window) => {
   if (!isCropperOpen() && !isCreatingWarmCropper) {
-    app.dock.show();
+    app.dock?.show();
   }
 
   // Hidden warm croppers keep Electron's 'window-all-closed' from firing, which is where the Dock icon
@@ -388,7 +387,7 @@ app.on('browser-window-created', (_, window) => {
     setImmediate(() => {
       const remaining = BrowserWindow.getAllWindows().filter(other => !other.isDestroyed() && !isWarmCropper(other));
       if (remaining.length === 0) {
-        app.dock.hide();
+        app.dock?.hide();
       }
     });
   });

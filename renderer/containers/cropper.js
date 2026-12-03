@@ -1,8 +1,8 @@
-import electron from 'electron';
 import nearestNormalAspectRatio from 'nearest-normal-aspect-ratio';
 import {Container} from 'unstated';
 
 import {minHeight, minWidth, resizeTo, setScreenSize} from '../utils/inputs';
+import remote from '../utils/remote';
 
 // Helper function for retrieving the simplest ratio,
 // via the largest common divisor of two numbers (thanks @doot0)
@@ -37,19 +37,17 @@ export const findRatioForSize = (width, height) => {
 };
 
 export default class CropperContainer extends Container {
-  remote = electron.remote || false;
-
   constructor() {
     super();
 
-    if (!this.remote) {
+    if (!remote) {
       this.state = {};
       return;
     }
 
-    const {settings} = this.remote.require('./common/settings');
+    const {settings} = remote.require('./common/settings');
     this.settings = settings;
-    this.settings.getSelectedInputDeviceId = this.remote.require('./utils/devices').getSelectedInputDeviceId;
+    this.settings.getSelectedInputDeviceId = remote.require('./utils/devices').getSelectedInputDeviceId;
 
     this.state = {
       isRecording: false,
@@ -281,7 +279,7 @@ export default class CropperContainer extends Container {
 
   stopPicking = () => {
     if (this.state.isPicking) {
-      this.remote.getCurrentWindow().close();
+      remote.getCurrentWindow().close();
     } else {
       this.cursorContainer.removeCursorObserver(this.pick);
     }

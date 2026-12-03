@@ -10,6 +10,8 @@ Kaptin is a fork of [Kap](https://github.com/wulkano/kap) 3.6.0 by Wulkano. Kap 
 
 **Runs natively on Apple silicon.** Kap's arm64 build still contained eight x86_64-only helper programs: ffmpeg, gifsicle, and the window-list, audio-device, open-with, app-icon and screen-permission helpers. Kaptin builds every helper from source (`native/`, with sources and licences in [native/NOTICE.md](native/NOTICE.md)). The build fails if anything in the app lacks an arm64 slice.
 
+**Current runtime.** Kap ran on Electron 13 (Chromium 91, Node 14). Kaptin uses Electron 45 (Node 24), Next.js 15 with React 18 for the windows, and aperture 7 for recording. The renderer still uses the `remote` module, through `@electron/remote`. Recording still goes through `AVCaptureScreenInput`, because aperture 7 does not use ScreenCaptureKit yet.
+
 **macOS fixes**
 - Screen Recording permission is checked with `CGPreflightScreenCaptureAccess` and requested with `CGRequestScreenCaptureAccess`. This fixes the startup crash and the false "cannot record" warnings.
 - The recorder gets 20 seconds to start instead of 5, and one automatic retry ("Could not start recording within 5 seconds").
@@ -45,6 +47,8 @@ yarn run pack        # → dist/mac-arm64/Kaptin.app, without a DMG
 ```
 
 Other scripts: `yarn start` (run from source), `yarn build-native` (rebuild the helpers; `ARCHS="arm64 x86_64"` makes them universal), `yarn icons` (regenerate the icon and tray images from `design/kaptin`), `yarn test:main` (converter and recording tests).
+
+A packaged build run from `dist/` offers to move itself to /Applications, which replaces any installed Kaptin. Choose Quit to keep the installed copy.
 
 Builds are ad-hoc signed, which is enough to run on the Mac that built them. macOS ties Screen Recording access to the signature, so after installing a new build you may need to switch Kaptin off and on again in System Settings. To distribute Kaptin, set `build.mac.identity` to a Developer ID, turn `hardenedRuntime` back on, and notarize.
 

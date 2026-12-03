@@ -1,5 +1,5 @@
-import {remote} from 'electron';
 import {useState, useEffect, FunctionComponent} from 'react';
+import remote from '../utils/remote';
 
 interface TrafficLightsProps {
   shouldClose?: () => PromiseLike<boolean>;

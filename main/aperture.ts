@@ -13,9 +13,12 @@ import {ApertureOptions, StartRecordingOptions} from './common/types';
 import {InstalledPlugin} from './plugins/plugin';
 import {RecordService, RecordServiceHook} from './plugins/service';
 import {getCurrentDurationStart, getOverallDuration, setCurrentDurationStart, setOverallDuration} from './utils/track-duration';
+import {loadAperture} from './utils/aperture-module';
 
-const createAperture = require('aperture');
-const aperture = createAperture();
+type ApertureRecorder = Awaited<ReturnType<typeof loadAperture>>['recorder'];
+type ApertureRecordingOptions = Parameters<ApertureRecorder['startRecording']>[0];
+
+const getRecorder = async () => (await loadAperture()).recorder;
 
 let recordingPlugins: Array<{plugin: InstalledPlugin; service: RecordService}> = [];
 const serviceState = new Map<string, RecordServiceState>();
@@ -71,16 +74,16 @@ const cleanup = async () => {
 // The recorder can be slow to report that it started, especially the first time after a macOS update
 // or permission change (wulkano/kap#921, #1063). Kaptin's aperture patch allows 20 s instead of 5 s,
 // and a start that still times out is retried once before showing an error.
-const startApertureWithRetry = async (apertureOptions: Parameters<typeof aperture.startRecording>[0]) => {
+const startApertureWithRetry = async (recorder: ApertureRecorder, apertureOptions: ApertureRecordingOptions) => {
   try {
-    return await aperture.startRecording(apertureOptions);
+    return await recorder.startRecording(apertureOptions);
   } catch (error: any) {
     if (error?.code !== 'RECORDER_TIMEOUT') {
       throw error;
     }
 
     console.log('Recorder did not start in time, retrying once');
-    return aperture.startRecording(apertureOptions);
+    return recorder.startRecording(apertureOptions);
   }
 };
 
@@ -153,8 +156,11 @@ export const startRecording = async (options: StartRecordingOptions) => {
 
   await callPlugins('willStartRecording');
 
+  let recorder: ApertureRecorder;
+
   try {
-    const filePath = await startApertureWithRetry(apertureOptions);
+    recorder = await getRecorder();
+    const filePath = await startApertureWithRetry(recorder, apertureOptions);
     setOverallDuration(0);
     setCurrentDurationStart(Date.now());
 
@@ -186,7 +192,7 @@ export const startRecording = async (options: StartRecordingOptions) => {
   past = Date.now();
 
   // Track aperture errors after recording has started, to avoid kap freezing if something goes wrong
-  aperture.recorder.catch((error: any) => {
+  (recorder as any).recorder?.catch((error: any) => {
     // Make sure it doesn't catch the error of ending the recording
     if (past) {
       track('recording/stopped/error');
@@ -212,7 +218,7 @@ export const stopRecording = async () => {
   let filePath;
 
   try {
-    filePath = await aperture.stopRecording();
+    filePath = await (await getRecorder()).stopRecording();
     setOverallDuration(0);
     setCurrentDurationStart(0);
   } catch (error) {
@@ -248,7 +254,7 @@ export const stopRecordingWithNoEdit = async () => {
   past = undefined;
 
   try {
-    await aperture.stopRecording();
+    await (await getRecorder()).stopRecording();
     setOverallDuration(0);
     setCurrentDurationStart(0);
   } catch (error) {
@@ -268,13 +274,14 @@ export const stopRecordingWithNoEdit = async () => {
 
 export const pauseRecording = async () => {
   // Ensure we only pause if there's a recording in progress and if it's currently not paused
-  const isPaused = await aperture.isPaused();
+  const recorder = await getRecorder();
+  const isPaused = await recorder.isPaused();
   if (!past || isPaused) {
     return;
   }
 
   try {
-    await aperture.pause();
+    await recorder.pause();
     setOverallDuration(getOverallDuration() + (Date.now() - getCurrentDurationStart()));
     setCurrentDurationStart(0);
     setPausedTray();
@@ -289,13 +296,14 @@ export const pauseRecording = async () => {
 
 export const resumeRecording = async () => {
   // Ensure we only resume if there's a recording in progress and if it's currently paused
-  const isPaused = await aperture.isPaused();
+  const recorder = await getRecorder();
+  const isPaused = await recorder.isPaused();
   if (!past || !isPaused) {
     return;
   }
 
   try {
-    await aperture.resume();
+    await recorder.resume();
     setCurrentDurationStart(Date.now());
     setRecordingTray();
     track('recording/resumed');

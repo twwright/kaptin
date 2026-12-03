@@ -8,3 +8,4 @@ node_modules
 # Kaptin
 native/bin
 design/kaptin/final/icon-dark-1024.png
+/renderer/tsconfig.tsbuildinfo

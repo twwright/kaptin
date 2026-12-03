@@ -51,7 +51,6 @@ export default class KapWindow<State = any> {
       ...rest,
       webPreferences: {
         nodeIntegration: true,
-        enableRemoteModule: true,
         contextIsolation: false,
         ...rest.webPreferences
       },
@@ -125,8 +124,8 @@ export default class KapWindow<State = any> {
     KapWindow.windows.set(this.id, this);
 
     this.browserWindow.on('show', () => {
-      if (this.options.dock && !app.dock.isVisible) {
-        app.dock.show();
+      if (this.options.dock && !app.dock?.isVisible) {
+        app.dock?.show();
       }
     });
 

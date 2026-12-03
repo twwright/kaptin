@@ -1,7 +1,8 @@
 import {DropdownArrowIcon, CancelIcon} from '../../../vectors';
 import classNames from 'classnames';
 import {useRef} from 'react';
-import {remote, MenuItemConstructorOptions, NativeImage} from 'electron';
+import type {MenuItemConstructorOptions, NativeImage} from 'electron';
+import remote from '../../../utils/remote';
 
 type Option<T> = {
   label: string;
@@ -20,6 +21,7 @@ export type Separator = {
   subMenu: never;
   type: never;
   checked: never;
+  click: never;
   icon: never;
   separator: true;
 };

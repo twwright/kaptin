@@ -4,6 +4,7 @@ import VideoMetadataContainer from './video-metadata-container';
 import VideoControlsContainer from './video-controls-container';
 import useEditorWindowState from 'hooks/editor/use-editor-window-state';
 import {ipcRenderer as ipc} from 'electron-better-ipc';
+import remote from '../../utils/remote';
 
 const getVideoProps = (propsArray: Array<React.DetailedHTMLProps<React.VideoHTMLAttributes<HTMLVideoElement>, HTMLVideoElement>>) => {
   const handlers = new Map();
@@ -63,7 +64,7 @@ const Video = () => {
       await videoControlsContainer.pause();
     }
 
-    const {Menu} = require('electron-util').api;
+    const {Menu} = remote;
     const menu = Menu.buildFromTemplate([{
       label: 'Snapshot',
       click: () => {

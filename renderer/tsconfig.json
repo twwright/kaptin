@@ -27,7 +27,8 @@
       "hooks/*": ["./hooks/*"],
       "common/*": ["./common/*"],
       "vectors": ["./vectors"]
-    }
+    },
+    "incremental": true
   },
   "exclude": [
     "node_modules",

@@ -1,4 +1,3 @@
-import electron from 'electron';
 import PropTypes from 'prop-types';
 import React from 'react';
 import css from 'styled-jsx/css';
@@ -12,6 +11,7 @@ import {
   ExitFullscreenIcon
 } from '../../../vectors';
 import {connect, ActionBarContainer, CropperContainer} from '../../../containers';
+import remote from '../../../utils/remote';
 
 const mainStyle = css`
   .main {
@@ -23,8 +23,6 @@ const mainStyle = css`
 `;
 
 const MainControls = {};
-
-const remote = electron.remote || false;
 
 class Left extends React.Component {
   // Kap listed every window (and spawned a helper per app icon) whenever the cropper mounted, even if
@@ -75,7 +73,7 @@ MainControls.Left = connect(
 
 class Right extends React.Component {
   onCogMenuClick = async () => {
-    const cogMenu = await electron.remote.require('./menus/cog').getCogMenu();
+    const cogMenu = await remote.require('./menus/cog').getCogMenu();
     cogMenu.popup();
   };
 

@@ -1,7 +1,7 @@
 import React from 'react';
 
 // Kap sent renderer errors to Wulkano's Sentry project. Kaptin only logs them locally
-// (electron-timber forwards renderer console output to the main-process log).
+// (main/utils/renderer-console.ts copies renderer console output to the main-process log).
 class SentryErrorBoundary extends React.Component<{children: React.ReactNode}> {
   componentDidCatch(error, errorInfo) {
     console.error(error, errorInfo);

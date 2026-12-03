@@ -1,6 +1,6 @@
-import electron from 'electron';
 import {Container} from 'unstated';
 import {ipcRenderer as ipc} from 'electron-better-ipc';
+import remote from '../utils/remote';
 // Import {defaultInputDeviceId} from 'common/constants';
 
 const defaultInputDeviceId = 'asd';
@@ -8,8 +8,6 @@ const defaultInputDeviceId = 'asd';
 const SETTINGS_ANALYTICS_BLACKLIST = ['kapturesDir'];
 
 export default class PreferencesContainer extends Container {
-  remote = electron.remote || false;
-
   state = {
     category: 'general',
     tab: 'discover',
@@ -18,13 +16,13 @@ export default class PreferencesContainer extends Container {
 
   mount = async setOverlay => {
     this.setOverlay = setOverlay;
-    const {settings, shortcuts} = this.remote.require('./common/settings');
+    const {settings, shortcuts} = remote.require('./common/settings');
     this.settings = settings;
     this.settings.shortcuts = shortcuts;
-    this.systemPermissions = this.remote.require('./common/system-permissions');
-    this.plugins = this.remote.require('./plugins').plugins;
-    this.track = this.remote.require('./common/analytics').track;
-    this.showError = this.remote.require('./utils/errors').showError;
+    this.systemPermissions = remote.require('./common/system-permissions');
+    this.plugins = remote.require('./plugins').plugins;
+    this.track = remote.require('./common/analytics').track;
+    this.showError = remote.require('./utils/errors').showError;
 
     const pluginsInstalled = this.plugins.installedPlugins.sort((a, b) => a.prettyName.localeCompare(b.prettyName));
 
@@ -33,7 +31,7 @@ export default class PreferencesContainer extends Container {
     this.setState({
       shortcuts: {},
       ...this.settings.store,
-      openOnStartup: this.remote.app.getLoginItemSettings().openAtLogin,
+      openOnStartup: remote.app.getLoginItemSettings().openAtLogin,
       pluginsInstalled,
       isMounted: true,
       shortcutMap: this.settings.shortcuts
@@ -45,7 +43,7 @@ export default class PreferencesContainer extends Container {
   };
 
   getAudioDevices = async () => {
-    const {getAudioDevices, getDefaultInputDevice} = this.remote.require('./utils/devices');
+    const {getAudioDevices, getDefaultInputDevice} = remote.require('./utils/devices');
     const {audioInputDeviceId} = this.settings.store;
     const {name: currentDefaultName} = getDefaultInputDevice() || {};
 
@@ -87,7 +85,7 @@ export default class PreferencesContainer extends Container {
         this.scrollIntoView('discover', target.name);
         this.setState({category: 'plugins', tab: 'discover'});
 
-        const buttonIndex = this.remote.dialog.showMessageBoxSync(this.remote.getCurrentWindow(), {
+        const buttonIndex = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
           type: 'question',
           buttons: [
             'Install',
@@ -199,7 +197,7 @@ export default class PreferencesContainer extends Container {
     this.setOverlay(false);
   };
 
-  openPluginsFolder = () => electron.shell.openPath(this.plugins.pluginsDir);
+  openPluginsFolder = () => remote.shell.openPath(this.plugins.pluginsDir);
 
   selectCategory = category => {
     this.setState({category});
@@ -262,11 +260,11 @@ export default class PreferencesContainer extends Container {
   setOpenOnStartup = value => {
     const openOnStartup = typeof value === 'boolean' ? value : !this.state.openOnStartup;
     this.setState({openOnStartup});
-    this.remote.app.setLoginItemSettings({openAtLogin: openOnStartup});
+    remote.app.setLoginItemSettings({openAtLogin: openOnStartup});
   };
 
   pickKapturesDir = () => {
-    const {dialog, getCurrentWindow} = this.remote;
+    const {dialog, getCurrentWindow} = remote;
 
     const directories = dialog.showOpenDialogSync(getCurrentWindow(), {
       properties: [

@@ -1,7 +1,7 @@
 import OptionsContainer from 'components/editor/options-container';
-import {remote} from 'electron';
 import {ipcRenderer} from 'electron-better-ipc';
 import {useMemo} from 'react';
+import remote from '../../utils/remote';
 
 const useSharePlugins = () => {
   const {

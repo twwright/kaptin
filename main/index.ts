@@ -1,5 +1,6 @@
 // Must be first: copies Kap's settings into Kaptin's profile before any store reads it.
 import './utils/migrate-from-kap';
+import './utils/remote';
 
 import {app} from 'electron';
 import {is, enforceMacOSAppLocation} from 'electron-util';
@@ -7,7 +8,7 @@ import {is, enforceMacOSAppLocation} from 'electron-util';
 import './windows/load';
 import './utils/sentry';
 
-require('electron-timber').hookConsole({main: true, renderer: true});
+import './utils/renderer-console';
 
 import {settings} from './common/settings';
 import {plugins} from './plugins';
@@ -69,7 +70,7 @@ const initializePlugins = async () => {
 
   setupProtocol();
 
-  app.dock.hide();
+  app.dock?.hide();
   app.setAboutPanelOptions({
     applicationName: 'Kaptin',
     copyright: 'Kaptin is a fork of Kap.\nKap copyright © Wulkano, MIT licence.'
@@ -117,7 +118,7 @@ const initializePlugins = async () => {
 // Kaptin lives in the menu bar: closing the last window must not quit it.
 // (This event has no event object; Kap called `event.preventDefault()` on it and threw.)
 app.on('window-all-closed', () => {
-  app.dock.hide();
+  app.dock?.hide();
 });
 
 app.on('will-finish-launching', () => {

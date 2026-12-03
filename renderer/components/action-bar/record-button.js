@@ -1,10 +1,10 @@
-import electron from 'electron';
 import React, {useState, useEffect} from 'react';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 
 import {connect, CropperContainer} from '../../containers';
 import {handleKeyboardActivation} from '../../utils/inputs';
+import remote from '../../utils/remote';
 
 const getMediaNode = async deviceId => new Promise((resolve, reject) => {
   navigator.getUserMedia({
@@ -97,7 +97,6 @@ const RecordButton = ({
     event.stopPropagation();
 
     if (cropperExists) {
-      const {remote} = electron;
       const {startRecording} = remote.require('./aperture');
 
       willStartRecording();

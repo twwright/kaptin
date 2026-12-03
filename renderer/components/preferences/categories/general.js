@@ -1,4 +1,3 @@
-import electron from 'electron';
 import React from 'react';
 import PropTypes from 'prop-types';
 import tildify from 'tildify';
@@ -12,6 +11,7 @@ import Select from '../item/select';
 import ShortcutInput from '../shortcut-input';
 
 import Category from './category';
+import remote from '../../../utils/remote';
 
 class General extends React.Component {
   static defaultProps = {
@@ -24,12 +24,12 @@ class General extends React.Component {
 
   componentDidMount() {
     this.setState({
-      showCursorSupported: electron.remote.require('macos-version').isGreaterThanOrEqualTo('10.13')
+      showCursorSupported: remote.require('macos-version').isGreaterThanOrEqualTo('10.13')
     });
   }
 
   openKapturesDir = () => {
-    electron.shell.openPath(this.props.kapturesDir);
+    remote.shell.openPath(this.props.kapturesDir);
   };
 
   render() {

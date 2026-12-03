@@ -1,10 +1,10 @@
-import electron from 'electron';
 import React from 'react';
 import PropTypes from 'prop-types';
 
 import Item from '../../item';
 import Switch from '../../item/switch';
 import {EditIcon, ErrorIcon} from '../../../../vectors';
+import remote from '../../../../utils/remote';
 
 const PluginTitle = ({title, label, onClick}) => (
   <div>
@@ -84,7 +84,7 @@ const Plugin = ({plugin, checked, disabled, onTransitionEnd, onClick, loading, o
 
   const onTitleClick = () => {
     if (plugin.link) {
-      electron.shell.openExternal(plugin.link);
+      remote.shell.openExternal(plugin.link);
     }
   };
 
