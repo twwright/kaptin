@@ -9,7 +9,7 @@ const Exports = () => {
   const exportList = useMemo(() => state.reverse(), [state]);
 
   return (
-    <div>
+    <div className="exports">
       {
         exportList.map(id => (
           <Export
@@ -18,9 +18,12 @@ const Exports = () => {
         ))
       }
       <style jsx>{`
+          .exports {
             flex: 1;
             overflow-y: auto;
+            padding: 6px 0;
             background: var(--background-color);
+          }
         `}</style>
     </div>
   );

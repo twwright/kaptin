@@ -9,11 +9,13 @@ export const Link = ({href, children}) => (
   <span onClick={async () => remote.shell.openExternal(href)}>
     {children}
     <style jsx>{`
-      color: var(--kap);
-      text-decoration: none;
-      cursor: pointer;
+      span {
+        color: var(--kap);
+        text-decoration: none;
+        cursor: pointer;
+      }
 
-      :hover {
+      span:hover {
         text-decoration: underline;
       }
     `}</style>
@@ -56,7 +58,8 @@ class Item extends React.Component {
     const subtitleArray = Array.isArray(subtitle) ? subtitle : [subtitle];
 
     const className = classNames('title', {experimental});
-    const containerClassName = classNames('container', {parent: parentItem});
+    // Rows are drawn as Theseus-style grouped cards: a titled row starts a group (see the global styles below).
+    const containerClassName = classNames('container', 'pref-row', {parent: parentItem, 'pref-group-start': Boolean(title)});
     const subtitleClassName = classNames('subtitle', {link: Boolean(onSubtitleClick)});
 
     return (
@@ -88,18 +91,10 @@ class Item extends React.Component {
         <style jsx>{`
           .container {
             display: flex;
-            max-width: 100%;
-            padding: ${small || onClick ? '16px' : '32px'} 16px;
+            padding: ${small || onClick ? '10px' : '12px'} 14px;
             margin-bottom: ${last ? '16px' : '0'};
-            border-bottom: 1px solid var(--row-divider-color);
             flex-direction: column;
-          }
-
-          .parent {
-            padding-left: 0;
-            padding-right: 0;
-            margin-left: 16px;
-            margin-right: 16px;
+            ${onClick ? 'cursor: pointer;' : ''}
           }
 
           .item {
@@ -108,9 +103,9 @@ class Item extends React.Component {
           }
 
           .title {
-            font-size: 1.2rem;
+            font-size: 13px;
             line-height: 1.6rem;
-            font-weight: 500;
+            font-weight: 600;
             color: var(--title-color);
             display: flex;
           }
@@ -127,11 +122,11 @@ class Item extends React.Component {
           }
 
           .subtitle {
-            color: var(--${onClick ? 'link-color' : 'subtitle-color'});
+            color: var(--${onClick ? 'link-color' : (title ? 'subtitle-color' : 'title-color')});
             font-weight: ${onClick ? '500' : 'normal'};
-            font-size: 1.2rem;
+            font-size: ${title ? '11.5px' : '13px'};
             line-height: 1.6rem;
-            margin-top: 4px;
+            margin-top: ${title ? '2px' : '0'};
             width: 100%;
             padding-right: 16px;
             box-sizing: border-box;
@@ -161,18 +156,54 @@ class Item extends React.Component {
           }
 
           .experimental:after {
-            border: 1px solid #ddd;
-            color: gray;
+            border: 0.5px solid var(--pill-border);
+            background: var(--pill-background);
+            color: var(--subtitle-color);
             content: 'experimental';
             display: inline-block;
             font-size: 0.8rem;
             font-weight: 500;
             margin: 0 1rem;
-            border-radius: 3px;
-            padding: 3px 4px;
+            border-radius: 999px;
+            padding: 3px 7px;
             text-transform: uppercase;
             width: max-content;
             line-height: 1;
+          }
+        `}</style>
+        <style jsx global>{`
+          .pref-row {
+            position: relative;
+            margin-left: 16px;
+            margin-right: 16px;
+            background: var(--group-background);
+            border-left: 0.5px solid var(--group-border);
+            border-right: 0.5px solid var(--group-border);
+          }
+
+          .pref-row.pref-group-start,
+          .pref-row:first-child {
+            margin-top: 14px;
+            border-top: 0.5px solid var(--group-border);
+            border-top-left-radius: var(--radius-group);
+            border-top-right-radius: var(--radius-group);
+          }
+
+          .pref-row:not(.pref-group-start):not(:first-child)::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 14px;
+            right: 0;
+            height: 0.5px;
+            background: var(--row-divider-color);
+          }
+
+          .pref-row:has(+ .pref-group-start),
+          .pref-row:not(:has(+ .pref-row)) {
+            border-bottom: 0.5px solid var(--group-border);
+            border-bottom-left-radius: var(--radius-group);
+            border-bottom-right-radius: var(--radius-group);
           }
         `}</style>
       </div>

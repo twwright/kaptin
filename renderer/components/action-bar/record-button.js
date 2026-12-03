@@ -6,6 +6,14 @@ import {connect, CropperContainer} from '../../containers';
 import {handleKeyboardActivation} from '../../utils/inputs';
 import remote from '../../utils/remote';
 
+// Same blocks as design/kaptin/final/mark-color.svg (96-unit grid: 12-unit blocks on a 14-unit pitch).
+const BRACKET_BLOCKS = [
+  [0, 0], [14, 0], [0, 14],
+  [70, 0], [84, 0], [84, 14],
+  [0, 70], [0, 84], [14, 84],
+  [84, 70], [70, 84], [84, 84]
+];
+
 const getMediaNode = async deviceId => new Promise((resolve, reject) => {
   navigator.getUserMedia({
     audio: {deviceId}
@@ -121,12 +129,17 @@ const RecordButton = ({
     <div
       className={classNames('container', {'cropper-exists': cropperExists})}
       tabIndex={cropperExists ? 0 : -1}
+      title={cropperExists ? 'Record' : 'Select an area to record'}
       onKeyDown={handleKeyboardActivation(startRecording)}
     >
       <div className="outer" onMouseDown={startRecording}>
-        <div className="inner">
-          {!cropperExists && <div className="fill"/>}
-        </div>
+        {/* The Kaptin mark: four bracket corners of rounded blocks framing the red record light. */}
+        <svg className="mark" viewBox="-4 -4 104 104" aria-hidden="true">
+          <g className="brackets">
+            {BRACKET_BLOCKS.map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="12" height="12" rx="3"/>)}
+          </g>
+          <rect className="light" x="27" y="27" width="42" height="42" rx="10.5"/>
+        </svg>
         {showFirstRipple && <div className="ripple first" onAnimationIteration={shouldFirstStop}/>}
         {showSecondRipple && <div className="ripple second" onAnimationIteration={shouldSecondStop}/>}
       </div>
@@ -141,66 +154,84 @@ const RecordButton = ({
             }
 
             .outer {
-              width: 48px;
-              height: 48px;
-              padding: 8px;
-              border-radius: 50%;
-              background: var(--record-button-background);
-              border: 2px solid var(--record-button-border-color);
+              width: 46px;
+              height: 46px;
+              border-radius: 14px;
+              background: linear-gradient(180deg, var(--ink-top) 0%, var(--ink-bottom) 100%);
+              box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.6), 0 4px 10px rgba(0, 0, 0, 0.25);
               display: flex;
               align-items: center;
               justify-content: center;
               box-sizing: border-box;
               position: relative;
+              transition: transform 0.3s var(--spring), box-shadow 0.2s ease-out;
             }
 
-            .inner {
-              width: 24px;
-              height: 24px;
-              border-radius: 50%;
-              background: var(--record-button-inner-background${cropperExists ? '-cropper' : ''});
-              ${cropperExists ? '' : 'border: var(--record-button-inner-border-width) solid var(--record-button-inner-border);'}
-              box-sizing: border-box;
+            .mark {
+              width: 30px;
+              height: 30px;
+              overflow: visible;
             }
 
-            .fill {
-              width: 20px;
-              height: 20px;
-              border-radius: 50%;
-              background: var(--record-button-fill-background);
-              margin: 2px;
+            .brackets {
+              fill: #fff;
+              opacity: 0.5;
+              transform-origin: 48px 48px;
+              transition: transform 0.35s var(--spring), opacity 0.2s ease-out;
+            }
+
+            .light {
+              fill: var(--kaptin-red);
+              opacity: 0.4;
+              transform-origin: 48px 48px;
+              transition: transform 0.35s var(--spring), opacity 0.2s ease-out, filter 0.2s ease-out;
+            }
+
+            .cropper-exists .brackets {
+              opacity: 1;
+            }
+
+            .cropper-exists .light {
+              opacity: 1;
+              filter: drop-shadow(0 0 6px rgba(255, 59, 48, 0.75));
+            }
+
+            .cropper-exists .outer:hover {
+              transform: scale(1.04);
+            }
+
+            .cropper-exists .outer:hover .brackets {
+              transform: scale(0.86);
+            }
+
+            .cropper-exists .outer:hover .light {
+              fill: var(--kaptin-red-light);
+            }
+
+            .cropper-exists .outer:active {
+              transform: scale(0.9);
+            }
+
+            .container.cropper-exists:focus-visible .outer {
+              box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent);
             }
 
             .ripple {
               box-sizing: border-box;
-              border-radius: 50%;
-              border: 1px solid var(--record-button-ripple-color);
+              border-radius: 14px;
+              border: 1.5px solid var(--kaptin-red);
               background: transparent;
               position: absolute;
-              width: 100%;
-              height: 100%;
+              inset: 0;
+              pointer-events: none;
             }
 
             .first {
-              animation: ripple 1.8s linear infinite;
+              animation: ripple 1.8s var(--ease-out) infinite;
             }
 
             .second {
-              animation: ripple 1.8s linear 0.9s infinite;
-            }
-
-            .container.cropper-exists:focus .outer {
-              border: 2px solid var(--record-button-focus-outter-border);
-              background: var(--record-button-focus-outter-background);
-            }
-
-            .container.cropper-exists:focus .inner {
-              border-color: var(--record-button-border-color);
-              background: var(--record-button-focus-background${cropperExists ? '-cropper' : ''});
-            }
-
-            .container.cropper-exists:focus .fill {
-              background: var(--record-button-fill-background);
+              animation: ripple 1.8s var(--ease-out) 0.9s infinite;
             }
 
             @keyframes ripple {
@@ -209,7 +240,7 @@ const RecordButton = ({
               }
 
               100% {
-                transform: scale(1.3);
+                transform: scale(1.35);
                 opacity: 0;
               }
             }

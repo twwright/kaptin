@@ -35,7 +35,7 @@ const ColorPicker = ({hasErrors, value, onChange}) => {
           transition: border 0.12s ease-in-out;
           height: 2.4rem;
           padding: 0 0.8rem;
-          border-radius: 4px;
+          border-radius: var(--radius-control);
           color: var(--title-color);
           font-size: 1.2rem;
           text-align: center;

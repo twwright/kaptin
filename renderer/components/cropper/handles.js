@@ -6,7 +6,7 @@ import {connect, CropperContainer, ActionBarContainer} from '../../containers';
 
 class Handle extends React.Component {
   static defaultProps = {
-    size: 8,
+    size: 10,
     top: false,
     bottom: false,
     left: false,
@@ -41,13 +41,18 @@ class Handle extends React.Component {
             position: absolute;
             width: ${size}px;
             height: ${size}px;
-            border-radius: 50%;
+            border-radius: ${size / 4}px;
             background: white;
-            border: 1px solid gray;
+            box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.3);
+            transition: transform 0.25s var(--spring);
             top: calc(50% - ${size / 2}px);
             left: calc(50% - ${size / 2}px);
             z-index: 8;
             ${getResizingCursor(this.props)}
+          }
+
+          .handle:hover {
+            transform: scale(1.3);
           }
 
           .handle-top {

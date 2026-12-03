@@ -11,32 +11,34 @@ import Select, {Separator} from './select';
 const percentValues = [100, 75, 50, 33, 25, 20, 10];
 
 const {className: keyboardInputClass, styles: keyboardInputStyles} = css.resolve`
+input {
   height: 24px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
   text-align: center;
   font-size: 12px;
   box-sizing: border-box;
   border: none;
   padding: 4px;
-  border-bottom-left-radius: 4px;
-  border-top-left-radius: 4px;
+  border-bottom-left-radius: 12px;
+  border-top-left-radius: 12px;
   width: 48px;
   color: white;
-  box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.04), 0px 1px 2px 0px rgba(0, 0, 0, 0.2);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.18);
+}
 
-  input + input {
-    border-bottom-left-radius: 0;
-    border-top-left-radius: 0;
-    border-bottom-right-radius: 4px;
-    border-top-right-radius: 4px;
-    margin-left: 1px;
-    margin-right: 16px;
-  }
+input + input {
+  border-bottom-left-radius: 0;
+  border-top-left-radius: 0;
+  border-bottom-right-radius: 12px;
+  border-top-right-radius: 12px;
+  margin-left: 1px;
+  margin-right: 16px;
+}
 
-  :focus, :hover {
-    outline: none;
-    background: hsla(0, 0%, 100%, 0.2);
-  }
+input:focus, input:hover {
+  outline: none;
+  background: hsla(0, 0%, 100%, 0.2);
+}
 `;
 
 const LeftOptions = () => {

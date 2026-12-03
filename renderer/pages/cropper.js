@@ -157,9 +157,11 @@ export default class CropperPage extends React.Component {
             animation: shake 0.82s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
           }
 
-          :root {
-            --action-bar-box-shadow: 0 20px 40px 0 rgba(0, 0, 0, .2);
-            --action-bar-background: #ffffff;
+          /* Repeated on .dark: var() in a custom property resolves where it is declared. */
+          :root,
+          .dark {
+            --action-bar-box-shadow: var(--glass-edge), var(--glass-shadow);
+            --action-bar-background: var(--glass-background);
             --action-bar-border: none;
 
             --record-button-border-color: var(--red);
@@ -174,22 +176,12 @@ export default class CropperPage extends React.Component {
             --record-button-inner-background-cropper: #fff;
             --record-button-inner-border-width: 0px;
 
-            --input-hover-border-color: #ccc;
-            --input-border-color: #dbdbdb;
-            --button-active-color: #f7f7f7;
+            --button-active-color: var(--tile-active);
             --record-button-inner-border: transparent;
           }
 
           .dark {
-            --action-bar-box-shadow: 0 20px 40px 0 rgba(0, 0, 0, 0.4);
-            --action-bar-background: #222222;
-            --action-bar-border: 1px solid rgba(0, 0, 0, 0.8);
-
-            --icon-color: rgba(255, 255, 255, 0.6);
-
-            --input-hover-border-color: transparent;
-            --button-active-color: var(--input-background-color);
-            --record-button-focus-outter-background: #222222;
+            --button-active-color: var(--tile-active);
           }
         `}</style>
       </div>

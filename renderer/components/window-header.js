@@ -20,12 +20,13 @@ class WindowHeader extends React.Component {
             z-index: 11;
           }
 
-          .window-header span {
+          .window-header > span {
             line-height: 3.6rem;
-            font-size: 1.4rem;
+            font-size: 13px;
+            font-weight: 600;
             text-align: center;
             width: 100%;
-            color: var(--subtitle-color);
+            color: var(--title-color);
           }
         `}</style>
       </header>

@@ -97,8 +97,8 @@ const TitleBar = ({conversion, cancel, copy, retry, showInFolder}: {conversion: 
         .icon {
           width: 24px;
           height: 24px;
-          background: #666666;
-          border-radius: 4px;
+          background: rgba(255, 255, 255, 0.14);
+          border-radius: 50%;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -107,15 +107,16 @@ const TitleBar = ({conversion, cancel, copy, retry, showInFolder}: {conversion: 
         .button {
           height: 24px;
           color: white;
-          padding: 4px 8px;
-          background: #666666;
-          border-radius: 4px;
+          padding: 4px 12px;
+          background: rgba(255, 255, 255, 0.14);
+          border: 0.5px solid rgba(255, 255, 255, 0.18);
+          border-radius: 999px;
           display: flex;
           align-items: center;
           justify-content: center;
           font-size: 12px;
           line-height: 16px;
-          font-weight: 500;
+          font-weight: 600;
         }
 
         .button:active,

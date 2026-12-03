@@ -46,7 +46,7 @@ const Actions = ({buttons, performAction, defaultId}) => {
           padding: 4px 20px;
           font-size: 1.25rem;
           color: var(--title-color);
-          border-radius: 4px;
+          border-radius: 999px;
           text-align: center;
         }
 

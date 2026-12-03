@@ -49,14 +49,29 @@ const GlobalStyles = () => {
       }
 
       :root {
+            /* Kaptin shares Theseus's look: ink and glass surfaces, rounded blocks, capsule controls,
+               one brand colour (the red record light) and springy motion. */
+            --kaptin-red: #ff3b30;
+            --kaptin-red-light: #ff6159;
+            --ink-top: #2a2a2c;
+            --ink-bottom: #111112;
+
+            --radius-card: 22px;
+            --radius-group: 14px;
+            --radius-tile: 10px;
+            --radius-control: 8px;
+
+            --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
             --kap-blue: #007aff;
             --kap-blue-dark: #006be0;
             --kap-blue-light: #3287ff;
 
-            --kap: var(--kap-blue);
             --accent: #${accentColor};
+            --kap: var(--accent);
 
-            --red: #ff3b30;
+            --red: var(--kaptin-red);
             --black: #000000;
             --dust: #606060;
             --storm: #808080;
@@ -64,30 +79,45 @@ const GlobalStyles = () => {
             --smoke: #f1f1f1;
             --white: #ffffff;
 
-            --window-background-color: var(--white);
+            /* Surfaces */
+            --window-background-color: #f5f5f7;
+            --group-background: #ffffff;
+            --group-border: rgba(0, 0, 0, 0.07);
+            --glass-background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(242, 242, 245, 0.94) 100%);
+            --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+            --glass-shadow: 0 14px 28px rgba(0, 0, 0, 0.22);
+            --tile-hover: rgba(0, 0, 0, 0.06);
+            --tile-active: rgba(0, 0, 0, 0.1);
+            --segment-selected: #ffffff;
 
-            --window-header-background: linear-gradient(-180deg, #f9f9f9 0%, #f1f1f1 100%);
-            --window-header-box-shadow: 0 1px 0 0 #ddd, inset 0 1px 0 0 #fff;
+            /* Capsule ("pill") controls */
+            --pill-background: rgba(0, 0, 0, 0.06);
+            --pill-hover-background: rgba(0, 0, 0, 0.1);
+            --pill-border: rgba(0, 0, 0, 0.08);
+            --pill-prominent-background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, white) 0%, var(--accent) 100%);
 
-            --title-color: var(--black);
-            --subtitle-color: var(--dust);
-            --link-color: var(--kap);
+            --window-header-background: transparent;
+            --window-header-box-shadow: inset 0 -0.5px 0 rgba(0, 0, 0, 0.08);
 
-            --row-divider-color: #f1f1f1;
-            --input-background-color: var(--white);
-            --input-border-color: var(--cloud);
-            --input-hover-border-color: #ccc;
+            --title-color: #1d1d1f;
+            --subtitle-color: rgba(0, 0, 0, 0.5);
+            --link-color: var(--accent);
+
+            --row-divider-color: rgba(0, 0, 0, 0.07);
+            --input-background-color: var(--pill-background);
+            --input-border-color: transparent;
+            --input-hover-border-color: var(--pill-border);
             --input-shadow: none;
 
-            --icon-focus-background-color: var(--smoke);
-            --icon-color: var(--storm);
-            --icon-hover-color: var(--dust);
+            --icon-focus-background-color: var(--tile-hover);
+            --icon-color: rgba(0, 0, 0, 0.5);
+            --icon-hover-color: rgba(0, 0, 0, 0.78);
             --switch-box-shadow: none;
             --switch-disabled-color: #ccc;
             --shortcut-key-background: #fff;
-            --shortcut-key-border: #dddddd;
-            --shortcut-box-shadow: none;
-            --input-focus-border-color: #ccc;
+            --shortcut-key-border: rgba(0, 0, 0, 0.1);
+            --shortcut-box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.12);
+            --input-focus-border-color: color-mix(in srgb, var(--accent) 70%, transparent);
             --cropper-button-background-color: transparent;
 
             ${systemColors}
@@ -95,29 +125,105 @@ const GlobalStyles = () => {
 
           .dark {
             --kap: #fff;
-            --window-background-color: rgba(0, 0, 0, 0.3);
 
-            --window-header-background: linear-gradient(-180deg, rgba(68, 68, 68, 0.8) 0%, rgba(51, 51, 51, 0.8) 100%);
-            --window-header-box-shadow: inset 0 -1px 0 0 rgba(96, 96, 96, 0.2), 0 1px 0 0 #000000;
+            --window-background-color: rgba(28, 28, 30, 0.55);
+            --group-background: rgba(255, 255, 255, 0.05);
+            --group-border: rgba(255, 255, 255, 0.08);
+            --glass-background: linear-gradient(180deg, rgba(44, 44, 46, 0.96) 0%, rgba(20, 20, 21, 0.97) 100%);
+            --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 0.5px rgba(0, 0, 0, 0.7);
+            --glass-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+            --tile-hover: rgba(255, 255, 255, 0.1);
+            --tile-active: rgba(255, 255, 255, 0.16);
+            --segment-selected: rgba(255, 255, 255, 0.22);
 
-            --title-color: var(--white);
-            --subtitle-color: #ffffff99;
+            --pill-background: rgba(255, 255, 255, 0.12);
+            --pill-hover-background: rgba(255, 255, 255, 0.2);
+            --pill-border: rgba(255, 255, 255, 0.18);
+
+            --window-header-background: transparent;
+            --window-header-box-shadow: inset 0 -0.5px 0 rgba(255, 255, 255, 0.08);
+
+            --title-color: rgba(255, 255, 255, 0.92);
+            --subtitle-color: rgba(255, 255, 255, 0.55);
 
             --cropper-button-background-color: var(--input-background-color);
-            --row-divider-color: rgba(0, 0, 0, 0.2);
-            --input-background-color: rgba(255, 255, 255, 0.1);
+            --row-divider-color: rgba(255, 255, 255, 0.08);
+            --input-background-color: var(--pill-background);
             --input-border-color: transparent;
-            --input-shadow: 0 0 1px 0 rgba(0,0,0,0.40), 0 1px 1px 0 rgba(0,0,0,0.10), inset 0 1px 0 0 rgba(255,255,255,0.10);
+            --input-shadow: none;
 
-            --icon-focus-background-color: rgba(255, 255, 255, 0.1);
-            --icon-hover-color: var(--cloud);
-            --switch-box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.04), 0px 1px 2px 0px rgba(0, 0, 0, 0.2), 0px 1px 0px 0px rgba(0, 0, 0, 0.1);
-            --switch-disabled-color: #666;
-            --shortcut-key-border: transparent;
-            --shortcut-key-background: #606060;
-            --shortcut-box-shadow: 0 0 1px 0 rgba(0,0,0,0.40), 0 1px 1px 0 rgba(0,0,0,0.10), inset 0 1px 0 0 rgba(255,255,255,0.10);
-            --input-hover-border-color: #666;
-            --input-focus-border-color: rgba(255, 255, 255, 0.2);
+            --icon-focus-background-color: var(--tile-hover);
+            --icon-color: rgba(255, 255, 255, 0.6);
+            --icon-hover-color: rgba(255, 255, 255, 0.9);
+            --switch-box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.1);
+            --switch-disabled-color: #555;
+            --shortcut-key-border: rgba(255, 255, 255, 0.12);
+            --shortcut-key-background: rgba(255, 255, 255, 0.14);
+            --shortcut-box-shadow: none;
+            --input-hover-border-color: var(--pill-border);
+            --input-focus-border-color: rgba(255, 255, 255, 0.35);
+          }
+
+          /* Shared Theseus-style building blocks */
+          .glass {
+            background: var(--glass-background);
+            box-shadow: var(--glass-edge), var(--glass-shadow);
+          }
+
+          .pill {
+            appearance: none;
+            border: 0.5px solid var(--pill-border);
+            background: var(--pill-background);
+            color: var(--title-color);
+            border-radius: 999px;
+            padding: 0 14px;
+            height: 28px;
+            font-size: 12.5px;
+            font-weight: 600;
+            font-family: inherit;
+            line-height: 1;
+            white-space: nowrap;
+            outline: none;
+            transition: transform 0.25s var(--spring), background 0.15s ease-out, filter 0.15s ease-out;
+          }
+
+          .pill:hover {
+            background: var(--pill-hover-background);
+            transform: scale(1.03);
+          }
+
+          .pill:active {
+            transform: scale(0.92);
+            filter: brightness(1.12);
+          }
+
+          .pill:focus-visible {
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
+          }
+
+          .pill.prominent {
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.18);
+            background: var(--pill-prominent-background);
+          }
+
+          .pill:disabled {
+            opacity: 0.45;
+            transform: none;
+          }
+
+          @keyframes glass-in {
+            from {
+              opacity: 0;
+              transform: translateY(18px) scale(0.86);
+              filter: blur(10px);
+            }
+
+            to {
+              opacity: 1;
+              transform: none;
+              filter: none;
+            }
           }
 
           @keyframes shake-left {

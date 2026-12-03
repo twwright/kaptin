@@ -116,42 +116,46 @@ class Plugins extends React.Component {
             flex-direction: column;
           }
 
+          /* A segmented capsule, as in Theseus's settings. */
           .plugins-nav {
-            height: 4.8rem;
-            padding: 0 16px;
+            align-self: center;
+            margin: 12px 0 2px;
+            height: 28px;
+            padding: 2px;
+            box-sizing: border-box;
+            border-radius: 999px;
+            background: var(--pill-background);
             display: flex;
             align-items: center;
-            box-shadow: 0 1px 0 0 var(--row-divider-color), inset 0 1px 0 0 #fff;
             z-index: 10;
           }
 
           .plugins-nav div {
-            margin-right: 16px;
             height: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding-bottom: 2px;
-            font-size: 1.2rem;
-            color: var(--kap);
-            font-weight: 500;
-            width: 64px;
+            padding: 0 16px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--subtitle-color);
             outline: none;
+            transition: background 0.2s ease-out, color 0.2s ease-out, box-shadow 0.2s ease-out;
           }
 
-          .plugins-nav div:focus {
-            border-bottom: 2px solid rgba(0, 0, 0, 0.3);
-            padding-bottom: 0;
+          .plugins-nav div:hover {
+            color: var(--title-color);
+          }
+
+          .plugins-nav div:focus-visible {
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
           }
 
           .plugins-nav .selected {
-            border-bottom: 2px solid var(--kap);
-            padding-bottom: 0;
-          }
-
-          .plugins-nav .selected:focus {
-            border-bottom: 2px solid var(--kap);
-            padding-bottom: 0;
+            color: var(--title-color);
+            background: var(--segment-selected);
+            box-shadow: 0 0.5px 2px rgba(0, 0, 0, 0.2);
           }
 
           .tab-container {
@@ -169,7 +173,7 @@ class Plugins extends React.Component {
 
           .switcher {
             margin-left: ${tab === 'discover' ? 0 : -100}%;
-            transition: margin 0.3s ease-in-out;
+            transition: margin 0.42s var(--ease-out);
           }
         `}</style>
       </Category>

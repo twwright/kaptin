@@ -12,6 +12,8 @@ class Category extends React.Component {
               width: 100%;
               height: 100%;
               flex-shrink: 0;
+              padding-bottom: 16px;
+              box-sizing: border-box;
             }
         `}</style>
       </div>

@@ -69,7 +69,7 @@ const ConfigInput = ({name, type, schema, value, onChange, hasErrors}) => {
           border: 1px solid var(--input-border-color);
           background: var(--input-background-color);
           color: var(--title-color);
-          border-radius: 3px;
+          border-radius: var(--radius-control);
           box-sizing: border-box;
           height: 32px;
           padding: 4px 8px;

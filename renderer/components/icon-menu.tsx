@@ -40,11 +40,13 @@ const IconMenu: FunctionComponent<IconMenuProps> = props => {
     <div ref={container} onClick={openMenu}>
       <Icon {...iconProps}/>
       <style jsx>{`
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: ${fillParent ? '100%' : 'none'};
-          height: ${fillParent ? '100%' : 'none'}
+          div {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: ${fillParent ? '100%' : 'none'};
+            height: ${fillParent ? '100%' : 'none'};
+          }
         `}</style>
     </div>
   );

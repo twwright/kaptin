@@ -106,14 +106,16 @@ const Select = <T, >(props: Props<T>) => {
           width: 100%;
           height: 100%;
           position: relative;
-          border-radius: 4px;
-          padding: 4px 8px;
+          border-radius: 999px;
+          padding: 4px 6px 4px 9px;
           font-size: 12px;
           color: white;
           display: flex;
           justify-content: space-between;
-          box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.04), 0px 1px 2px 0px rgba(0, 0, 0, 0.2);
-          background: rgba(255, 255, 255, 0.1);
+          border: 0.5px solid rgba(255, 255, 255, 0.18);
+          box-sizing: border-box;
+          background: rgba(255, 255, 255, 0.12);
+          transition: background 0.15s ease-out;
         }
 
         .label {
@@ -125,7 +127,7 @@ const Select = <T, >(props: Props<T>) => {
 
         .container:hover,
         .container:focus {
-          background: hsla(0, 0%, 100%, 0.2);
+          background: rgba(255, 255, 255, 0.2);
         }
 
         .dropdown {

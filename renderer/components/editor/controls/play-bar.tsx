@@ -122,7 +122,7 @@ const PlayBar = () => {
               height: 4px;
               display: flex;
               background: rgba(255, 255, 255, 0.2);
-              border-radius: 4px;
+              border-radius: var(--radius-control);
               position: relative;
             }
 
@@ -133,16 +133,16 @@ const PlayBar = () => {
               left: ${startTime * 100 / duration}%;
               -webkit-appearance: none;
               height: 4px;
-              border-radius: 4px;
+              border-radius: var(--radius-control);
             }
 
             progress::-webkit-progress-bar {
               background-color: rgba(255, 255, 255, 0.4);
-              border-radius: 4px;
+              border-radius: var(--radius-control);
             }
 
             progress::-webkit-progress-value {
-              border-radius: 4px;
+              border-radius: var(--radius-control);
               background-image: linear-gradient(90deg, #9300ff 0%, #5272e2 49%, #05e6b5 98%);
               box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.1);
             }

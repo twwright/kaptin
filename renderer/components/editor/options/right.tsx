@@ -38,22 +38,28 @@ const EditPluginsControl = () => {
         +
         <style jsx>{`
           button {
-            padding: 4px 8px;
-            background: rgba(255, 255, 255, 0.1);
+            padding: 4px 10px;
+            background: rgba(255, 255, 255, 0.12);
             font-size: 12px;
+            font-weight: 600;
             line-height: 12px;
             color: white;
             height: 24px;
-            border-radius: 4px;
+            border-radius: 999px;
             text-align: center;
-            border: none;
-            box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.04), 0px 1px 2px 0px rgba(0, 0, 0, 0.2);
+            border: 0.5px solid rgba(255, 255, 255, 0.18);
+            transition: transform 0.25s var(--spring), background 0.15s ease-out;
           }
 
           button:hover,
-          button:focus {
-            background: hsla(0, 0%, 100%, 0.2);
+          button:focus-visible {
+            background: rgba(255, 255, 255, 0.2);
             outline: none;
+            transform: scale(1.03);
+          }
+
+          button:active {
+            transform: scale(0.92);
           }
 
           .add-edit-plugin {
@@ -88,22 +94,28 @@ const EditPluginsControl = () => {
       </div>
       <style jsx>{`
         button {
-          padding: 4px 8px;
-          background: rgba(255, 255, 255, 0.1);
+          padding: 4px 10px;
+          background: rgba(255, 255, 255, 0.12);
           font-size: 12px;
+          font-weight: 600;
           line-height: 12px;
           color: white;
           height: 24px;
-          border-radius: 4px;
+          border-radius: 999px;
           text-align: center;
-          border: none;
-          box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.04), 0px 1px 2px 0px rgba(0, 0, 0, 0.2);
+          border: 0.5px solid rgba(255, 255, 255, 0.18);
+          transition: transform 0.25s var(--spring), background 0.15s ease-out;
         }
 
         button:hover,
-        button:focus {
-          background: hsla(0, 0%, 100%, 0.2);
+        button:focus-visible {
+          background: rgba(255, 255, 255, 0.2);
           outline: none;
+          transform: scale(1.03);
+        }
+
+        button:active {
+          transform: scale(0.92);
         }
 
         .add-edit-plugin {
@@ -163,26 +175,39 @@ const ConvertButton = () => {
       Convert
       <style jsx>{`
         button {
-          padding: 4px 8px;
-          background: rgba(255, 255, 255, 0.1);
+          padding: 4px 10px;
+          background: rgba(255, 255, 255, 0.12);
           font-size: 12px;
+          font-weight: 600;
           line-height: 12px;
           color: white;
           height: 24px;
-          border-radius: 4px;
+          border-radius: 999px;
           text-align: center;
-          border: none;
-          box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.04), 0px 1px 2px 0px rgba(0, 0, 0, 0.2);
+          border: 0.5px solid rgba(255, 255, 255, 0.18);
+          transition: transform 0.25s var(--spring), background 0.15s ease-out;
         }
 
         button:hover,
-        button:focus {
-          background: hsla(0, 0%, 100%, 0.2);
+        button:focus-visible {
+          background: rgba(255, 255, 255, 0.2);
           outline: none;
+          transform: scale(1.03);
+        }
+
+        button:active {
+          transform: scale(0.92);
         }
 
         .start-export {
-          width: 72px;
+          min-width: 76px;
+          background: var(--pill-prominent-background);
+        }
+
+        .start-export:hover,
+        .start-export:focus-visible {
+          background: var(--pill-prominent-background);
+          filter: brightness(1.08);
         }
       `}</style>
     </button>

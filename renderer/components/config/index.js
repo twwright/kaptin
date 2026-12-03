@@ -146,7 +146,7 @@ class Config extends React.Component {
             line-height: 16px;
             margin: 0 16px 16px 16px;
             background: var(--button-color);
-            border-radius: 3px;
+            border-radius: var(--radius-control);
             color: #fff;
             display: flex;
             align-items: center;

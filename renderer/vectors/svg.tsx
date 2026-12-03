@@ -38,7 +38,7 @@ const Svg: FunctionComponent<React.PropsWithChildren<SvgProps>> = props => {
   const className = classNames({active, shadow, focusable: tabIndex >= 0});
 
   return (
-    <div tabIndex={tabIndex} onKeyDown={tabIndex >= 0 ? handleKeyboardActivation(onClick, {isMenu}) : undefined}>
+    <div tabIndex={tabIndex} className={classNames({focusable: tabIndex >= 0})} onKeyDown={tabIndex >= 0 ? handleKeyboardActivation(onClick, {isMenu}) : undefined}>
       <svg
         viewBox={viewBox}
         className={className}
@@ -52,6 +52,7 @@ const Svg: FunctionComponent<React.PropsWithChildren<SvgProps>> = props => {
               fill: ${fill};
               width: ${size};
               height: ${size};
+              transition: fill 0.12s ease-out, transform 0.25s var(--spring);
             }
 
             svg:hover,
@@ -66,17 +67,28 @@ const Svg: FunctionComponent<React.PropsWithChildren<SvgProps>> = props => {
               outline: none;
             }
 
-            div.focusable:focus::before {
+            /* Interactive icons sit on a rounded tile that lights up on hover, as in Theseus. */
+            div.focusable::before {
               content: '';
               position: absolute;
               left: 0;
               right: 0;
               width: 100%;
               height: 100%;
-              transform: scale(${1 / 0.75});
-              background: var(--icon-focus-background-color);
+              transform: scale(1.5);
+              background: transparent;
               z-index: -1;
-              border-radius: 2px;
+              border-radius: 6px;
+              transition: background 0.15s ease-out;
+            }
+
+            div.focusable:hover::before,
+            div.focusable:focus-visible::before {
+              background: var(--icon-focus-background-color);
+            }
+
+            div.focusable svg:active {
+              transform: scale(0.88);
             }
 
             .shadow {

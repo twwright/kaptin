@@ -50,7 +50,7 @@ class Categories extends React.Component {
 
             .switcher {
               margin-left: -${index * 100}%;
-              transition: margin 0.3s ease-in-out;
+              transition: margin 0.42s var(--ease-out);
             }
         `}</style>
       </div>

@@ -46,7 +46,7 @@ const Preview = ({time, labelTime, duration, hidePreview}: Props) => {
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 4px;
+            border-radius: var(--radius-control);
             font-size: 12px;
             padding: 4px 8px;
           }
@@ -54,7 +54,7 @@ const Preview = ({time, labelTime, duration, hidePreview}: Props) => {
           video {
             width: 100%;
             height: 100%;
-            border-radius: 4px;
+            border-radius: var(--radius-control);
             box-shadow: 0px 0px 16px rgba(0, 0, 0, 0.1);
             ${hidePreview ? 'display: none;' : ''}
           }

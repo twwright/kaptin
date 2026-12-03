@@ -23,50 +23,54 @@ class Switch extends React.Component {
         <style jsx>{`
           .switch {
             display: inline-block;
-            width: 4.8rem;
-            height: 2.4rem;
-            border: 1px solid var(--input-border-color);
-            border-radius: 2.625em;
+            width: 3.8rem;
+            height: 2.2rem;
+            border: 0.5px solid var(--pill-border);
+            border-radius: 999px;
             position: relative;
-            background-color: var(--input-background-color);
-            transition: 0.2s ease-in-out;
+            background-color: var(--pill-background);
+            transition: background-color 0.2s ease-out, border-color 0.2s ease-out;
             box-sizing: border-box;
             outline: none;
             box-shadow: var(--switch-box-shadow);
           }
 
-          .switch:not(.disabled):focus {
-            border-color: var(--kap);
+          .switch.checked {
+            background-color: var(--accent);
+            border-color: transparent;
+          }
+
+          .switch:not(.disabled):focus-visible {
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
           }
 
           .toggle {
             content: '';
             display: block;
-            width: 1.6rem;
-            height: 1.6rem;
+            width: 1.8rem;
+            height: 1.8rem;
             border-radius: 50%;
-            margin-top: 0.3rem;
-            margin-left: 0.3rem;
+            margin-top: 0.15rem;
+            margin-left: 0.15rem;
             position: absolute;
             top: 0;
             left: 0;
-            background: gray;
-            transition: left 0.12s ease-in-out;
+            background: #fff;
+            box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.15);
+            transition: left 0.3s var(--spring), transform 0.2s var(--spring);
+          }
+
+          .switch:not(.disabled):active .toggle {
+            transform: scaleX(1.15);
           }
 
           .checked .toggle {
-            left: calc(100% - 2.2rem);
-            background: var(--kap);
+            left: calc(100% - 2.1rem);
           }
 
           .disabled {
             cursor: not-allowed;
-          }
-
-          .disabled .toggle {
-            margin-top: 0.2rem;
-            border: 1px solid var(--switch-disabled-color);
-            background-color: transparent;
+            opacity: 0.45;
           }
 
           .loading .toggle {

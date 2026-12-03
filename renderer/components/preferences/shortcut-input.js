@@ -25,7 +25,7 @@ const Key = ({children}) => (
       font-weight: 500;
       font-size: 12px;
       background: var(--shortcut-key-background);
-      border-radius: 4px 4px 4px 4px;
+      border-radius: var(--radius-control);
       border: 1px solid var(--shortcut-key-border);
       height: 20px;
       padding: 0 5px;
@@ -211,7 +211,7 @@ const ShortcutInput = ({shortcut = '', onChange, tabIndex}) => {
           position: relative;
           padding: 1px 1px;
           background: var(--input-background-color);
-          border-radius: 3px;
+          border-radius: var(--radius-control);
           border: 1px solid var(--input-border-color);
           min-width: 96px;
           cursor: text;
@@ -248,7 +248,7 @@ const ShortcutInput = ({shortcut = '', onChange, tabIndex}) => {
           justify-content: center;
           align-items: center;
           background: var(--input-background-color);
-          border-radius: 3px 3px 3px 3px;
+          border-radius: var(--radius-control);
           padding: 1px 3px;
           border: 1px solid var(--input-border-color);
           margin-left: 8px;
@@ -263,7 +263,7 @@ const ShortcutInput = ({shortcut = '', onChange, tabIndex}) => {
         }
 
         button:hover {
-          --icon-color: var(--navigation-item-hover-color);
+          --icon-color: var(--icon-hover-color);
         }
       `}</style>
     </div>

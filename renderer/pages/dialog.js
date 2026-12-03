@@ -95,25 +95,28 @@ const Dialog = () => {
         }
 
         button {
-          border: 1px solid rgba(0, 0, 0, 0.2);
-          box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.04), 0px 1px 0px 0px rgba(0, 0, 0, 0.05);
+          appearance: none;
+          border: 0.5px solid var(--pill-border);
+          background: var(--pill-background);
+          font-weight: 600;
+          font-family: inherit;
           outline: none;
+          transition: transform 0.25s var(--spring), background 0.15s ease-out;
         }
 
-        button:active,
+        button:hover {
+          background: var(--pill-hover-background);
+        }
+
+        button:active {
+          transform: scale(0.92);
+        }
+
+        /* The default button is the prominent one, as in Theseus. */
         button:focus {
-          border-color: var(--kap);
-          outline: none;
-        }
-
-        .dark button {
-          background: rgba(255, 255, 255, 0.1);
-          border: none;
-        }
-
-        .dark button:active,
-        .dark button:focus {
-          background: hsla(0, 0%, 100%, 0.2);
+          color: #fff;
+          border-color: rgba(255, 255, 255, 0.18);
+          background: var(--pill-prominent-background);
         }
       `}</style>
     </div>

@@ -7,13 +7,16 @@ import {SettingsIcon, PluginsIcon} from '../../vectors';
 
 import {handleKeyboardActivation} from '../../utils/inputs';
 
+// Each pane gets a tinted icon chip, as in Theseus's settings.
 const CATEGORIES = [
   {
     name: 'general',
-    icon: SettingsIcon
+    icon: SettingsIcon,
+    tint: 'linear-gradient(180deg, #8e8e93 0%, #636366 100%)'
   }, {
     name: 'plugins',
-    icon: PluginsIcon
+    icon: PluginsIcon,
+    tint: 'linear-gradient(180deg, #ff6159 0%, #ff3b30 100%)'
   }
 ];
 
@@ -29,7 +32,7 @@ class PreferencesNavigation extends React.Component {
       <nav className="prefs-nav">
         {
           CATEGORIES.map(
-            ({name, icon: Icon}) => (
+            ({name, icon: Icon, tint}) => (
               <div
                 key={name}
                 tabIndex={0}
@@ -37,64 +40,69 @@ class PreferencesNavigation extends React.Component {
                 onClick={() => selectCategory(name)}
                 onKeyDown={handleKeyboardActivation(() => selectCategory(name))}
               >
-                <Icon
-                  size="2.4rem"
-                  active={category === name}
-                />
-                <span>{name}</span>
+                <span className="chip" style={{background: tint}}>
+                  <Icon size="1.6rem" fill="#fff" hoverFill="#fff" activeFill="#fff"/>
+                </span>
+                <span className="label">{name}</span>
               </div>
             )
           )
         }
         <style jsx>{`
           .prefs-nav {
-            height: 4.8rem;
-            padding: 0 16px;
+            height: 4.4rem;
+            padding: 0 12px;
             display: flex;
             align-items: center;
+            justify-content: center;
+            gap: 6px;
           }
 
           .nav-item {
             display: flex;
             align-items: center;
-            margin-right: 24px;
-            height: 24px;
+            height: 28px;
+            padding: 0 12px 0 4px;
             color: var(--subtitle-color);
-            border-radius: 4px;
-            font-size: 12px;
-            font-weight: 500;
-            line-height: 16px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
             text-transform: capitalize;
-            border: 1px solid transparent;
             outline: none;
-            padding-right: 8px;
+            -webkit-app-region: no-drag;
+            transition: background 0.15s ease-out, color 0.15s ease-out, transform 0.25s var(--spring);
+          }
+
+          .nav-item:hover {
+            color: var(--title-color);
+            background: var(--tile-hover);
+          }
+
+          .nav-item:active {
+            transform: scale(0.94);
           }
 
           .nav-item.active {
             color: var(--title-color);
-            border-color: var(--navigation-item-border-color);
-            outline: var(--navigation-item-outline-active);
-            box-shadow: var(--navigation-item-box-shadow-active);
-            background: var(--navigation-item-background);
+            background: var(--tile-active);
           }
 
-          .nav-item:focus {
-            border-color: var(--navigation-item-border-color);
-            box-shadow: var(--navigation-item-box-shadow);
-            background: var(--navigation-item-background);
+          .nav-item:focus-visible {
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
           }
 
-          .nav-item.active:focus {
-            border-color: var(--navigation-item-active-border-color);
+          .chip {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35);
           }
 
-          .nav-item:hover {
-            --icon-color: var(--icon-hover-color);
-            color: var(--navigation-item-hover-color);
-          }
-
-          span {
-            margin-left: 8px;
+          .label {
+            margin-left: 7px;
           }
         `}</style>
       </nav>

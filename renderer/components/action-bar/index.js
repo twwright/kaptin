@@ -59,7 +59,7 @@ class ActionBar extends React.Component {
               width: ${width}px;
               background: var(--action-bar-background);
               border: var(--action-bar-border);
-              border-radius: 4px;
+              border-radius: var(--radius-card);
               box-shadow: var(--action-bar-box-shadow);
               z-index: 10;
               top: ${y}px;
@@ -68,7 +68,9 @@ class ActionBar extends React.Component {
               align-items: center;
               overflow: hidden;
               opacity: 1;
-              transition: opacity 0.2s ease-out;
+              transform: none;
+              filter: none;
+              transition: opacity 0.2s ease-out, transform 0.42s var(--spring), filter 0.3s ease-out;
               box-sizing: border-box;
             }
 
@@ -78,6 +80,9 @@ class ActionBar extends React.Component {
 
             .hidden {
               opacity: 0;
+              transform: translateY(12px) scale(0.92);
+              filter: blur(8px);
+              transition: opacity 0.15s ease-in, transform 0.15s ease-in, filter 0.15s ease-in;
             }
 
             .actions {

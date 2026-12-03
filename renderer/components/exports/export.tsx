@@ -109,12 +109,14 @@ const Export = ({id}: {id: string}) => {
       </div>
       <style jsx>{`
           .export-container {
-            height: 80px;
-            border-bottom: 1px solid var(--row-divider-color);
-            padding: 16px;
+            height: 64px;
+            margin: 2px 8px;
+            padding: 8px;
+            border-radius: var(--radius-tile);
             display: flex;
             align-items: center;
             box-sizing: border-box;
+            transition: background 0.15s ease-out;
           }
 
           .thumbnail {
@@ -123,8 +125,9 @@ const Export = ({id}: {id: string}) => {
             flex-shrink: 0;
             background: url(${state.image}) no-repeat center;
             background-size: cover;
-            border-radius: 4px;
-            margin-right: 16px;
+            border-radius: var(--radius-control);
+            box-shadow: inset 0 0 0 0.5px rgba(127, 127, 127, 0.3);
+            margin-right: 12px;
             position: relative;
             overflow: hidden;
           }
@@ -153,7 +156,8 @@ const Export = ({id}: {id: string}) => {
           }
 
           .title {
-            font-size: 12px;
+            font-size: 12.5px;
+            font-weight: 500;
             width: 224px;
             white-space: nowrap;
             overflow: hidden;
@@ -166,7 +170,7 @@ const Export = ({id}: {id: string}) => {
           }
 
           .subtitle {
-            font-size: 12px;
+            font-size: 11px;
             color: var(--subtitle-color);
             user-select: none;
             width: 100%;
@@ -176,7 +180,7 @@ const Export = ({id}: {id: string}) => {
           }
 
           .export-container:hover {
-            background: var(--row-hover-color);
+            background: var(--tile-hover);
           }
 
           .export-container:hover .progress {

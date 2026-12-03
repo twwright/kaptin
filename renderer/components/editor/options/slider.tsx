@@ -105,8 +105,8 @@ const Slider = (props: Props) => {
           .value {
             width: 100%;
             height: 100%;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
             padding: 4px 8px;
             text-align: center;
             font-size: 12px;
@@ -116,7 +116,7 @@ const Slider = (props: Props) => {
             border: none;
             z-index: 50;
             position: relative;
-            box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.04), 0px 1px 2px 0px rgba(0, 0, 0, 0.2);
+            box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.18);
           }
 
           .value:hover,
@@ -173,7 +173,7 @@ const Slider = (props: Props) => {
             height: 4px;
             border-color: transparent;
             background: var(--slider-background-color);
-            border-radius: 4px;
+            border-radius: var(--radius-control);
             box-shadow: 0px 0px 1px rgba(0, 0, 0, 0.4);
           }
 

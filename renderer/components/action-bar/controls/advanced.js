@@ -34,27 +34,29 @@ const advancedStyles = css`
 `;
 
 const {className: keyboardInputClass, styles: keyboardInputStyles} = css.resolve`
+input {
   height: 32px;
   border: 1px solid var(--input-border-color);
   background: var(--input-background-color);
   color: var(--title-color);
   text-align: left;
   font-size: 12px;
-  transition: border 0.12s ease-in-out;
+  transition: border 0.12s ease-in-out, background 0.12s ease-in-out;
   box-sizing: border-box;
   padding: 8px;
-  border-radius: 4px;
+  border-radius: var(--radius-control);
   margin-right: 8px;
   width: 64px;
+}
 
-  :focus {
-    outline: none;
-    border: 1px solid var(--input-focus-border-color);
-  }
+input:focus {
+  outline: none;
+  border: 1px solid var(--input-focus-border-color);
+}
 
-  :hover {
-    border-color: var(--input-hover-border-color);
-  }
+input:hover {
+  border-color: var(--input-hover-border-color);
+}
 `;
 
 const AdvancedControls = {};
@@ -126,11 +128,11 @@ class Left extends React.Component {
             border: 1px solid var(--input-border-color);
             background: var(--input-background-color);
             color: var(--title-color);
-            border-radius: 4px;
+            border-radius: var(--radius-control);
             font-size: 0.7rem;
             width: 96px;
             margin: 0 8px;
-            transition: border 0.12s ease-in-out;
+            transition: border 0.12s ease-in-out, background 0.12s ease-in-out;
             display: flex;
             align-items: center;
             padding: 8px;
@@ -160,7 +162,7 @@ class Left extends React.Component {
             box-sizing: border-box;
             background: ${ratioLocked ? 'var(--button-active-color)' : 'var(--cropper-button-background-color)'};
             border: 1px solid var(--input-border-color);
-            border-radius: 4px;
+            border-radius: var(--radius-control);
           }
 
           .link:focus {
@@ -291,7 +293,7 @@ class Right extends React.Component {
             background: var(--cropper-button-background-color);
             box-sizing: border-box;
             border: 1px solid var(--input-border-color);
-            border-radius: 4px;
+            border-radius: var(--radius-control);
             margin-right: 8px;
           }
 

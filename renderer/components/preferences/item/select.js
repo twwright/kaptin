@@ -77,7 +77,7 @@ class Select extends React.Component {
           .select {
             background: var(--input-background-color);
             border: 1px solid var(--input-border-color);
-            border-radius: 4px;
+            border-radius: var(--radius-control);
             height: ${full ? '32px' : '2.4rem'};
             transition: border 0.12s ease-in-out;
             display: flex;
