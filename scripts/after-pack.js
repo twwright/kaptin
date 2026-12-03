@@ -37,6 +37,12 @@ exports.default = async context => {
     return;
   }
 
+  // The windows load renderer/out/*.html; without a fresh `next export` the app starts with no UI.
+  const cropperPage = path.join(context.packager.info.projectDir, 'renderer', 'out', 'cropper.html');
+  if (!fs.existsSync(cropperPage)) {
+    throw new Error('renderer/out is missing. Run `yarn build` (or the build-renderer script) before packaging.');
+  }
+
   const app = path.join(context.appOutDir, `${context.packager.appInfo.productFilename}.app`);
   const offenders = [];
   let checked = 0;

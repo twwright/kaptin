@@ -171,6 +171,22 @@ const openCropper = (display: Display, activeDisplayId?: number) => {
     });
   });
 
+  // The warm pool discards windows that fail while pooled; once a window is in use, retry its page
+  // instead (a few times), so a failed load never leaves a blank cropper on screen.
+  let reloads = 0;
+  cropper.webContents.on('did-fail-load', (_event, _code, _description, _url, isMainFrame) => {
+    if (!isMainFrame || cropper.isDestroyed() || reloads >= 3) {
+      return;
+    }
+
+    reloads++;
+    setTimeout(() => {
+      if (!cropper.isDestroyed()) {
+        loadRoute(cropper, 'cropper');
+      }
+    }, 300 * reloads);
+  });
+
   loaded.then(() => {
     if (cropper.isDestroyed()) {
       return;
