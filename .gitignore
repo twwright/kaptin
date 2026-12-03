@@ -4,3 +4,7 @@ node_modules
 /app/dist
 /dist
 /dist-js
+
+# Kaptin
+native/bin
+design/kaptin/final/icon-dark-1024.png

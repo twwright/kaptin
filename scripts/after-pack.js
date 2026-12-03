@@ -1,0 +1,62 @@
+'use strict';
+// electron-builder afterPack hook: fail the build if anything in the app would need Rosetta.
+// Kap 3.6.0's "Apple silicon" build shipped eight x86_64-only helpers; this stops that recurring.
+const fs = require('fs');
+const path = require('path');
+const {execFileSync} = require('child_process');
+
+const MACHO_MAGICS = new Set([0xFEEDFACF, 0xCFFAEDFE, 0xCAFEBABE, 0xBEBAFECA]);
+
+const isMachO = file => {
+  const fd = fs.openSync(file, 'r');
+  try {
+    const buffer = Buffer.alloc(4);
+    return fs.readSync(fd, buffer, 0, 4, 0) === 4 && MACHO_MAGICS.has(buffer.readUInt32BE(0));
+  } finally {
+    fs.closeSync(fd);
+  }
+};
+
+const walk = function * (dir) {
+  for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
+    const full = path.join(dir, entry.name);
+    if (entry.isSymbolicLink()) {
+      continue;
+    }
+
+    if (entry.isDirectory()) {
+      yield * walk(full);
+    } else if (entry.isFile() && fs.statSync(full).size >= 4) {
+      yield full;
+    }
+  }
+};
+
+exports.default = async context => {
+  if (context.electronPlatformName !== 'darwin') {
+    return;
+  }
+
+  const app = path.join(context.appOutDir, `${context.packager.appInfo.productFilename}.app`);
+  const offenders = [];
+  let checked = 0;
+
+  for (const file of walk(app)) {
+    if (!isMachO(file)) {
+      continue;
+    }
+
+    checked++;
+    const archs = execFileSync('lipo', ['-archs', file], {encoding: 'utf8'}).trim().split(/\s+/);
+    if (!archs.includes('arm64')) {
+      offenders.push(`${path.relative(app, file)} (${archs.join(', ')})`);
+    }
+  }
+
+  if (offenders.length > 0) {
+    throw new Error(`These binaries have no arm64 slice and would run under Rosetta:\n  ${offenders.join('\n  ')}\n` +
+      'Run `node scripts/install-native.js` and rebuild.');
+  }
+
+  console.log(`  • after-pack  all ${checked} Mach-O files in ${path.basename(app)} include arm64`);
+};
