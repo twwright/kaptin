@@ -6,7 +6,7 @@ import {app} from 'electron';
 // Kaptin has its own bundle ID, so it gets a new profile folder. On first launch, copy the user's Kap
 // preferences and installed plugins across once, so switching keeps their settings. Kap's own files are
 // left untouched. Must run before anything constructs an electron-store (settings, flags, histories).
-const FILES = ['config.json', 'flags.json', 'export-usage-history.json', 'fps-usage-history.json', 'usage-history.json'];
+const FILES = ['config.json', 'flags.json', 'export-usage-history.json', 'fps-usage-history.json', 'usage-history.json', 'record-plugin-state.json'];
 const MARKER = '.migrated-from-kap';
 
 export const migrateFromKap = () => {

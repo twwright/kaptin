@@ -3,7 +3,7 @@ import {EditorOptionsRemoteState, ExportOptions, ExportOptionsPlugin, Format, Re
 import {formats} from '../common/constants';
 
 import {plugins} from '../plugins';
-import {apps} from '../plugins/built-in/open-with-plugin';
+import {apps, appsEvents} from '../plugins/built-in/open-with-plugin';
 import {prettifyFormat} from '../utils/formats';
 
 const exportUsageHistory = new Store<{[key in Format]: {lastUsed: number; plugins: Record<string, number>}}>({
@@ -116,6 +116,7 @@ const editorOptionsRemoteState: RemoteStateHandler<EditorOptionsRemoteState> = s
   plugins.on('installed', updatePlugins);
   plugins.on('uninstalled', updatePlugins);
   plugins.on('config-changed', updatePlugins);
+  appsEvents.on('updated', updatePlugins);
 
   const actions = {
     updatePluginUsage: (_: string, {format, plugin}: {format: Format; plugin: string}) => {

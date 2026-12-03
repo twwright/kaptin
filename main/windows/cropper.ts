@@ -58,7 +58,7 @@ const discardWarmCroppers = () => {
 };
 
 const prewarmCroppers = () => {
-  if (isQuitting || isOpen) {
+  if (isQuitting || isOpen || !isPrewarmEnabled) {
     return;
   }
 
@@ -97,6 +97,16 @@ const prewarmCroppers = () => {
         resolve();
       });
     });
+
+    // A window whose page failed to load (e.g. the dev server was not up yet) must not be handed out.
+    window.webContents.once('did-fail-load', (_event, _code, _description, _url, isMainFrame) => {
+      if (isMainFrame && warmCroppers.get(display.id)?.window === window) {
+        warmCroppers.delete(display.id);
+        window.destroy();
+        schedulePrewarm(2000);
+      }
+    });
+
     warmCroppers.set(display.id, {window, loaded, bounds: {...display.bounds}});
   }
 };
@@ -349,15 +359,36 @@ app.on('before-quit', () => {
   discardWarmCroppers();
 });
 
-app.on('browser-window-created', () => {
+const isWarmCropper = (window: BrowserWindow) => [...warmCroppers.values()].some(warm => warm.window === window);
+
+app.on('browser-window-created', (_, window) => {
   if (!isCropperOpen() && !isCreatingWarmCropper) {
     app.dock.show();
   }
+
+  // Hidden warm croppers keep Electron's 'window-all-closed' from firing, which is where the Dock icon
+  // is hidden. Hide it here instead once the only windows left are warm croppers.
+  window.once('closed', () => {
+    setImmediate(() => {
+      const remaining = BrowserWindow.getAllWindows().filter(other => !other.isDestroyed() && !isWarmCropper(other));
+      if (remaining.length === 0) {
+        app.dock.hide();
+      }
+    });
+  });
 });
 
-// Ready the first cropper shortly after launch, and keep the warm windows matched to the displays.
-app.whenReady().then(() => {
-  schedulePrewarm(1500);
+let isPrewarmEnabled = false;
+
+// Called once the renderer is ready to serve pages (after prepareNext), then keeps the warm windows
+// matched to the displays.
+export const enableCropperPrewarm = () => {
+  if (isPrewarmEnabled) {
+    return;
+  }
+
+  isPrewarmEnabled = true;
+  schedulePrewarm(1000);
 
   const refreshWarmCroppers = () => {
     if (!isOpen) {
@@ -368,7 +399,7 @@ app.whenReady().then(() => {
   screen.on('display-added', refreshWarmCroppers);
   screen.on('display-removed', refreshWarmCroppers);
   screen.on('display-metrics-changed', refreshWarmCroppers);
-});
+};
 
 windowManager.setCropper({
   open: openCropperWindow,

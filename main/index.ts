@@ -24,7 +24,7 @@ import {setUpExportsListeners} from './export';
 import {windowManager} from './windows/manager';
 import {setupProtocol} from './utils/protocol';
 import {stopRecordingWithNoEdit} from './aperture';
-import {prefetchApps} from './plugins/built-in/open-with-plugin';
+import {enableCropperPrewarm} from './windows/cropper';
 
 const prepareNext = require('electron-next');
 
@@ -79,6 +79,7 @@ const initializePlugins = async () => {
   initializeTray();
 
   await prepareNext('./renderer');
+  enableCropperPrewarm();
 
   initializeGlobalAccelerators();
   setUpExportsListeners();
@@ -107,7 +108,6 @@ const initializePlugins = async () => {
     initializePlugins();
     initializeDevices();
     initializeAnalytics();
-    prefetchApps().catch(error => console.log('Could not list apps for Open With', error));
 
     // Ensure the app is in the Applications folder
     enforceMacOSAppLocation();

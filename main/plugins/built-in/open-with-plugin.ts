@@ -1,5 +1,6 @@
 import {ShareServiceContext} from '../service-context';
 import path from 'path';
+import {EventEmitter} from 'events';
 import {getFormatExtension} from '../../common/constants';
 import {Format} from '../../common/types';
 
@@ -36,24 +37,36 @@ const toApps = (format: Format, found: App[]) => ({
 const toMap = (entries: Array<{format: Format; apps: App[]}>) =>
   new Map(entries.filter(({apps}) => apps.length > 0).map(({format, apps}) => [format, apps]));
 
-// Kap ran these six LaunchServices queries synchronously while importing this module, which delayed
-// the menu bar icon at launch. Kaptin warms the cache asynchronously after startup instead, and only
-// falls back to a synchronous lookup if the editor needs the list before the warm-up has finished.
+// Kap ran these six LaunchServices queries synchronously at start-up (editor options read them while
+// the app was still launching). Kaptin looks the apps up asynchronously; until the answer arrives the
+// list is empty, and listeners (editor options) are told to rebuild once it is ready.
 let cache: Map<Format, App[]> | undefined;
+let pending: Promise<void> | undefined;
+export const appsEvents = new EventEmitter();
+
+export const prefetchApps = async () => {
+  pending = pending ?? (async () => {
+    const entries = await Promise.all(FORMATS.map(async format =>
+      toApps(format, await getAppsThatOpenExtension(getFormatExtension(format)) as App[])
+    ));
+    cache = toMap(entries);
+    appsEvents.emit('updated');
+  })().finally(() => {
+    pending = undefined;
+  });
+
+  return pending;
+};
 
 const getApps = () => {
   if (!cache) {
-    cache = toMap(FORMATS.map(format => toApps(format, getAppsThatOpenExtension.sync(getFormatExtension(format)) as App[])));
+    prefetchApps().catch(error => {
+      console.log('Could not list apps for Open With', error);
+    });
+    return new Map<Format, App[]>();
   }
 
   return cache;
-};
-
-export const prefetchApps = async () => {
-  const entries = await Promise.all(FORMATS.map(async format =>
-    toApps(format, await getAppsThatOpenExtension(getFormatExtension(format)) as App[])
-  ));
-  cache = toMap(entries);
 };
 
 export const apps = {
