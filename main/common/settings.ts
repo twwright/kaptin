@@ -7,7 +7,7 @@ const {defaultInputDeviceId} = require('./constants');
 const shortcutToAccelerator = require('../utils/shortcut-to-accelerator');
 
 export const shortcuts = {
-  triggerCropper: 'Toggle Kap'
+  triggerCropper: 'Toggle Kaptin'
 };
 
 const shortcutSchema = {

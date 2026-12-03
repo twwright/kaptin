@@ -7,9 +7,7 @@ const GlobalStyles = () => {
   const isDarkMode = useDarkMode();
 
   const systemColors = useMemo(() => {
-    return systemColorNames
-      .map(name => `--system-${name}: ${remote.systemPreferences.getColor(name as any)};`)
-      .join('\n');
+    return remote.require('./utils/system-colors').getSystemColorsCss(systemColorNames);
   }, [isDarkMode]);
 
   const updateAccentColor = (_, accentColor) => {
@@ -19,9 +17,17 @@ const GlobalStyles = () => {
   useEffect(() => {
     remote.systemPreferences.on('accent-color-changed', updateAccentColor);
 
-    // Return () => {
-    //   api.systemPreferences.off('accent-color-changed', updateAccentColor);
-    // };
+    // Kap never removed this main-process listener, so every closed window (each cropper open created
+    // new ones) left a dead listener behind.
+    const remove = () => {
+      remote.systemPreferences.removeListener('accent-color-changed', updateAccentColor);
+    };
+
+    window.addEventListener('beforeunload', remove);
+    return () => {
+      window.removeEventListener('beforeunload', remove);
+      remove();
+    };
   }, []);
 
   return (

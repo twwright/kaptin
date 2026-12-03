@@ -166,16 +166,9 @@ class General extends React.Component {
             onSelect={value => toggleSetting('record60fps', value)}/>
         </Item>
         <Item
-          key="allowAnalytics"
-          title="Allow analytics"
-          subtitle="Help us improve Kap by sending anonymous usage stats"
-        >
-          <Switch tabIndex={tabIndex} checked={allowAnalytics} onClick={() => toggleSetting('allowAnalytics')}/>
-        </Item>
-        <Item
           key="openOnStartup"
           title="Start automatically"
-          subtitle="Launch Kap on system startup"
+          subtitle="Launch Kaptin on system startup"
         >
           <Switch tabIndex={tabIndex} checked={openOnStartup} onClick={setOpenOnStartup}/>
         </Item>

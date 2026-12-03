@@ -1,10 +1,22 @@
+import path from 'path';
+import fs from 'fs';
+import execa from 'execa';
 import {systemPreferences, shell, dialog, app} from 'electron';
-const {hasScreenCapturePermission, hasPromptedForPermission} = require('mac-screen-capture-permissions');
+import {fixPathForAsarUnpack} from 'electron-util';
 const {ensureDockIsShowing} = require('../utils/dock');
+
+// Kaptin's source-built helper (native/screen-capture-permissions), installed into this package's folder.
+// It calls CGPreflightScreenCaptureAccess / CGRequestScreenCaptureAccess; macOS answers for Kaptin itself
+// because Kaptin is the helper's responsible process.
+const screenCaptureHelper = path.join(
+  fixPathForAsarUnpack(path.dirname(require.resolve('mac-screen-capture-permissions/package.json'))),
+  'screen-capture-permissions'
+);
+const requestedMarker = () => path.join(app.getPath('userData'), '.has-app-requested-screen-capture-permissions');
 
 let isDialogShowing = false;
 
-const promptSystemPreferences = (options: {message: string; detail: string; systemPreferencesPath: string}) => async ({hasAsked}: {hasAsked?: boolean} = {}) => {
+const promptSystemPreferences = (options: {message: string; detail: string; systemPreferencesPath: string; quitAfterOpening: boolean}) => async ({hasAsked}: {hasAsked?: boolean} = {}) => {
   if (hasAsked || isDialogShowing) {
     return false;
   }
@@ -13,7 +25,7 @@ const promptSystemPreferences = (options: {message: string; detail: string; syst
   await ensureDockIsShowing(async () => {
     const {response} = await dialog.showMessageBox({
       type: 'warning',
-      buttons: ['Open System Preferences', 'Cancel'],
+      buttons: ['Open System Settings', 'Cancel'],
       defaultId: 0,
       message: options.message,
       detail: options.detail,
@@ -23,7 +35,9 @@ const promptSystemPreferences = (options: {message: string; detail: string; syst
 
     if (response === 0) {
       await openSystemPreferences(options.systemPreferencesPath);
-      app.quit();
+      if (options.quitAfterOpening) {
+        app.quit();
+      }
     }
   });
 
@@ -37,9 +51,10 @@ export const openSystemPreferences = async (path: string) => shell.openExternal(
 const getMicrophoneAccess = () => systemPreferences.getMediaAccessStatus('microphone');
 
 const microphoneFallback = promptSystemPreferences({
-  message: 'Kap cannot access the microphone.',
-  detail: 'Kap requires microphone access to be able to record audio. You can grant this in the System Preferences. Afterwards, launch Kap for the changes to take effect.',
-  systemPreferencesPath: 'Privacy_Microphone'
+  message: 'Kaptin cannot access the microphone.',
+  detail: 'Kaptin needs microphone access to record audio. Turn on Kaptin in System Settings › Privacy & Security › Microphone.',
+  systemPreferencesPath: 'Privacy_Microphone',
+  quitAfterOpening: false
 });
 
 export const ensureMicrophonePermissions = async (fallback = microphoneFallback) => {
@@ -64,26 +79,42 @@ export const ensureMicrophonePermissions = async (fallback = microphoneFallback)
 
 export const hasMicrophoneAccess = () => getMicrophoneAccess() === 'granted';
 
-// Screen Capture (10.15 and newer)
+// Screen Recording
 
 const screenCaptureFallback = promptSystemPreferences({
-  message: 'Kap cannot record the screen.',
-  detail: 'Kap requires screen capture access to be able to record the screen. You can grant this in the System Preferences. Afterwards, launch Kap for the changes to take effect.',
-  systemPreferencesPath: 'Privacy_ScreenCapture'
+  message: 'Kaptin cannot record the screen.',
+  detail: 'Kaptin needs Screen Recording access. Turn on Kaptin in System Settings › Privacy & Security › Screen & System Audio Recording, then open Kaptin again.',
+  systemPreferencesPath: 'Privacy_ScreenCapture',
+  quitAfterOpening: true
 });
 
+export const hasScreenCaptureAccess = () => {
+  try {
+    return execa.sync(screenCaptureHelper, ['check']).stdout.trim() === 'true';
+  } catch (error) {
+    // Never block recording on a broken check: aperture reports a real permission failure when it starts.
+    console.error('Screen Recording permission check failed', error);
+    return true;
+  }
+};
+
 export const ensureScreenCapturePermissions = (fallback = screenCaptureFallback) => {
-  const hadAsked = hasPromptedForPermission();
-
-  const hasAccess = hasScreenCapturePermission();
-
-  if (hasAccess) {
+  if (hasScreenCaptureAccess()) {
     return true;
   }
 
-  fallback({hasAsked: !hadAsked});
+  // First time: ask macOS, which shows its own prompt and lists Kaptin in System Settings.
+  // Kap relied on its x86_64 helper triggering that prompt as a side effect, which broke on newer macOS.
+  const marker = requestedMarker();
+  if (!fs.existsSync(marker)) {
+    fs.mkdirSync(path.dirname(marker), {recursive: true});
+    fs.writeFileSync(marker, '');
+    execa(screenCaptureHelper, ['request']).catch(error => {
+      console.error('Screen Recording permission request failed', error);
+    });
+    return false;
+  }
+
+  fallback();
   return false;
 };
-
-export const hasScreenCaptureAccess = () => hasScreenCapturePermission();
-

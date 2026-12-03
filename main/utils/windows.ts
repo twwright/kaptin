@@ -18,6 +18,7 @@ export interface MacWindow {
 
 const APP_BLACKLIST = [
   'Kap',
+  'Kaptin',
   'Kap Beta'
 ];
 
@@ -34,15 +35,29 @@ const usageHistory = store.get('appUsageHistory', {});
 
 const isValidApp = ({ownerName}: MacWindow) => !APP_BLACKLIST.includes(ownerName);
 
+// App icons by process ID. Kap spawned the icon helper once per window every time the menu was built;
+// only processes not seen before need a lookup.
+const iconCache = new Map<number, Buffer | undefined>();
+
 const getWindowList = async () => {
   const windows = await getWindows() as MacWindow[];
-  const images = await getAppIconListByPid(windows.map(win => win.pid), {
-    size: 16,
-    failOnError: false
-  }) as Array<{
-    pid: number;
-    icon: Buffer;
-  }>;
+  const missingPids = [...new Set(windows.map(win => win.pid))].filter(pid => !iconCache.has(pid));
+
+  if (missingPids.length > 0) {
+    const fetched = await getAppIconListByPid(missingPids, {
+      size: 16,
+      failOnError: false
+    }) as Array<{
+      pid: number;
+      icon?: Buffer;
+    } | null>;
+
+    for (const [index, pid] of missingPids.entries()) {
+      iconCache.set(pid, fetched[index]?.icon);
+    }
+  }
+
+  const images = windows.map(win => ({pid: win.pid, icon: iconCache.get(win.pid)}));
 
   let maxLastUsed = 0;
 

@@ -1,8 +1,8 @@
+// Must be first: copies Kap's settings into Kaptin's profile before any store reads it.
+import './utils/migrate-from-kap';
+
 import {app} from 'electron';
 import {is, enforceMacOSAppLocation} from 'electron-util';
-import log from 'electron-log';
-import {autoUpdater} from 'electron-updater';
-import toMilliseconds from '@sindresorhus/to-milliseconds';
 
 import './windows/load';
 import './utils/sentry';
@@ -24,12 +24,17 @@ import {setUpExportsListeners} from './export';
 import {windowManager} from './windows/manager';
 import {setupProtocol} from './utils/protocol';
 import {stopRecordingWithNoEdit} from './aperture';
+import {prefetchApps} from './plugins/built-in/open-with-plugin';
 
 const prepareNext = require('electron-next');
 
 const filesToOpen: string[] = [];
 
-let onExitCleanupComplete = false;
+// How long quitting waits for an in-progress recording to be finalised before exiting anyway.
+// Kap waited indefinitely, so a recorder that never answered left the app impossible to quit (wulkano/kap#1227).
+const QUIT_CLEANUP_TIMEOUT_MS = 5000;
+
+let quitCleanup: 'pending' | 'running' | 'done' = 'pending';
 
 app.commandLine.appendSwitch('--enable-features', 'OverlayScrollbar');
 
@@ -54,30 +59,6 @@ const initializePlugins = async () => {
   }
 };
 
-const checkForUpdates = () => {
-  if (is.development) {
-    return false;
-  }
-
-  const checkForUpdates = async () => {
-    try {
-      await autoUpdater.checkForUpdates();
-    } catch (error) {
-      autoUpdater.logger?.error(error);
-    }
-  };
-
-  // For auto-update debugging in Console.app
-  autoUpdater.logger = log;
-  // @ts-expect-error
-  autoUpdater.logger.transports.file.level = 'info';
-
-  setInterval(checkForUpdates, toMilliseconds({hours: 1}));
-
-  checkForUpdates();
-  return true;
-};
-
 // Prepare the renderer once the app is ready
 (async () => {
   await app.whenReady();
@@ -89,23 +70,23 @@ const checkForUpdates = () => {
   setupProtocol();
 
   app.dock.hide();
-  app.setAboutPanelOptions({copyright: 'Copyright © Wulkano'});
+  app.setAboutPanelOptions({
+    applicationName: 'Kaptin',
+    copyright: 'Kaptin is a fork of Kap.\nKap copyright © Wulkano, MIT licence.'
+  });
 
-  // Ensure the app is in the Applications folder
-  enforceMacOSAppLocation();
+  // Show the menu bar icon before the slower start-up work below.
+  initializeTray();
 
   await prepareNext('./renderer');
 
-  // Ensure all plugins are up to date
-  initializePlugins();
-  initializeDevices();
-  initializeAnalytics();
-  initializeTray();
   initializeGlobalAccelerators();
   setUpExportsListeners();
 
-  if (!app.isDefaultProtocolClient('kap')) {
-    app.setAsDefaultProtocolClient('kap');
+  for (const scheme of ['kaptin', 'kap']) {
+    if (!app.isDefaultProtocolClient(scheme)) {
+      app.setAsDefaultProtocolClient(scheme);
+    }
   }
 
   if (filesToOpen.length > 0) {
@@ -121,12 +102,22 @@ const checkForUpdates = () => {
     windowManager.cropper?.open();
   }
 
-  checkForUpdates();
+  // Work that nothing above depends on: run it after the first window is up.
+  setImmediate(() => {
+    initializePlugins();
+    initializeDevices();
+    initializeAnalytics();
+    prefetchApps().catch(error => console.log('Could not list apps for Open With', error));
+
+    // Ensure the app is in the Applications folder
+    enforceMacOSAppLocation();
+  });
 })();
 
-app.on('window-all-closed', (event: any) => {
+// Kaptin lives in the menu bar: closing the last window must not quit it.
+// (This event has no event object; Kap called `event.preventDefault()` on it and threw.)
+app.on('window-all-closed', () => {
   app.dock.hide();
-  event.preventDefault();
 });
 
 app.on('will-finish-launching', () => {
@@ -136,12 +127,40 @@ app.on('will-finish-launching', () => {
   });
 });
 
-app.on('before-quit', async (event: any) => {
-  if (!onExitCleanupComplete) {
-    event.preventDefault();
-    await stopRecordingWithNoEdit();
-    cleanPastRecordings();
-    onExitCleanupComplete = true;
-    app.quit();
+const runQuitCleanup = async () => {
+  await Promise.race([
+    (async () => {
+      await stopRecordingWithNoEdit();
+      cleanPastRecordings();
+    })(),
+    new Promise(resolve => {
+      setTimeout(resolve, QUIT_CLEANUP_TIMEOUT_MS);
+    })
+  ]).catch(error => {
+    console.log('Error while cleaning up before quit', error);
+  });
+};
+
+app.on('before-quit', event => {
+  if (quitCleanup === 'done') {
+    return;
   }
+
+  event.preventDefault();
+
+  if (quitCleanup === 'running') {
+    return;
+  }
+
+  quitCleanup = 'running';
+  runQuitCleanup().finally(() => {
+    quitCleanup = 'done';
+    app.quit();
+  });
 });
+
+for (const signal of ['SIGTERM', 'SIGINT'] as const) {
+  process.on(signal, () => {
+    app.quit();
+  });
+}

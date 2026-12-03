@@ -25,26 +25,15 @@ const mainStyle = css`
 const MainControls = {};
 
 const remote = electron.remote || false;
-let menu;
-
-const buildMenu = async ({selectedApp}) => {
-  const {buildWindowsMenu} = remote.require('./utils/windows');
-  menu = await buildWindowsMenu(selectedApp);
-};
 
 class Left extends React.Component {
-  state = {};
-
-  static getDerivedStateFromProps(nextProps, previousState) {
-    const {selectedApp} = nextProps;
-
-    if (selectedApp !== previousState.selectedApp) {
-      buildMenu({selectedApp});
-      return {selectedApp};
-    }
-
-    return null;
-  }
+  // Kap listed every window (and spawned a helper per app icon) whenever the cropper mounted, even if
+  // the menu was never opened. Kaptin builds the list when the menu opens, so it is also never stale.
+  openWindowsMenu = async position => {
+    const {buildWindowsMenu} = remote.require('./utils/windows');
+    const menu = await buildWindowsMenu(this.props.selectedApp);
+    menu.popup(position);
+  };
 
   render() {
     const {toggleAdvanced, selectedApp, advanced} = this.props;
@@ -54,7 +43,7 @@ class Left extends React.Component {
         <div className="crop">
           <CropIcon tabIndex={advanced ? -1 : 0} onClick={toggleAdvanced}/>
         </div>
-        <IconMenu isMenu icon={ApplicationsIcon} tabIndex={advanced ? -1 : 0} active={Boolean(selectedApp)} onOpen={menu && menu.popup}/>
+        <IconMenu isMenu icon={ApplicationsIcon} tabIndex={advanced ? -1 : 0} active={Boolean(selectedApp)} onOpen={this.openWindowsMenu}/>
         <style jsx>{mainStyle}</style>
         <style jsx>{`
           .crop {

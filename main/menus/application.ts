@@ -1,5 +1,5 @@
 import {appMenu} from 'electron-util';
-import {getAboutMenuItem, getExportHistoryMenuItem, getOpenFileMenuItem, getPreferencesMenuItem, getSendFeedbackMenuItem} from './common';
+import {getAboutMenuItem, getExportHistoryMenuItem, getOpenFileMenuItem, getPreferencesMenuItem} from './common';
 import {MenuItemId, MenuOptions} from './utils';
 
 const getAppMenuItem = () => {
@@ -56,7 +56,7 @@ export const defaultApplicationMenu = (): MenuOptions => [
     id: MenuItemId.help,
     label: 'Help',
     role: 'help',
-    submenu: [getSendFeedbackMenuItem()]
+    submenu: []
   }
 ];
 

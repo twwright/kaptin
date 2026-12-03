@@ -68,6 +68,22 @@ const cleanup = async () => {
   setCropperShortcutAction();
 };
 
+// The recorder can be slow to report that it started, especially the first time after a macOS update
+// or permission change (wulkano/kap#921, #1063). Kaptin's aperture patch allows 20 s instead of 5 s,
+// and a start that still times out is retried once before showing an error.
+const startApertureWithRetry = async (apertureOptions: Parameters<typeof aperture.startRecording>[0]) => {
+  try {
+    return await aperture.startRecording(apertureOptions);
+  } catch (error: any) {
+    if (error?.code !== 'RECORDER_TIMEOUT') {
+      throw error;
+    }
+
+    console.log('Recorder did not start in time, retrying once');
+    return aperture.startRecording(apertureOptions);
+  }
+};
+
 export const startRecording = async (options: StartRecordingOptions) => {
   if (past) {
     return;
@@ -102,7 +118,7 @@ export const startRecording = async (options: StartRecordingOptions) => {
   if (recordAudio) {
     // In case for some reason the default audio device is not set
     // use the first available device for recording
-    const audioInputDeviceId = getSelectedInputDeviceId();
+    const audioInputDeviceId = getSelectedInputDeviceId({fresh: true});
     if (audioInputDeviceId) {
       apertureOptions.audioDeviceId = audioInputDeviceId;
     } else {
@@ -138,7 +154,7 @@ export const startRecording = async (options: StartRecordingOptions) => {
   await callPlugins('willStartRecording');
 
   try {
-    const filePath = await aperture.startRecording(apertureOptions);
+    const filePath = await startApertureWithRetry(apertureOptions);
     setOverallDuration(0);
     setCurrentDurationStart(Date.now());
 

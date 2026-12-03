@@ -1,6 +1,6 @@
 import {Menu} from 'electron';
 import {MenuItemId, MenuOptions} from './utils';
-import {getAboutMenuItem, getExportHistoryMenuItem, getOpenFileMenuItem, getPreferencesMenuItem, getSendFeedbackMenuItem} from './common';
+import {getAboutMenuItem, getExportHistoryMenuItem, getOpenFileMenuItem, getPreferencesMenuItem} from './common';
 import {plugins} from '../plugins';
 import {getAudioDevices, getDefaultInputDevice} from '../utils/devices';
 import {settings} from '../common/settings';
@@ -23,10 +23,6 @@ const getCogMenuTemplate = async (): Promise<MenuOptions> => [
   },
   getOpenFileMenuItem(),
   getExportHistoryMenuItem(),
-  {
-    type: 'separator'
-  },
-  getSendFeedbackMenuItem(),
   {
     type: 'separator'
   },

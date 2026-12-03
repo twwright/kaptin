@@ -59,4 +59,14 @@ exports.default = async context => {
   }
 
   console.log(`  • after-pack  all ${checked} Mach-O files in ${path.basename(app)} include arm64`);
+
+  // Kaptin is built without a Developer ID (package.json sets mac.identity to null). Packaging edits
+  // Info.plist and adds helpers, so seal the bundle with an ad-hoc signature: Apple silicon will not run
+  // code without a valid signature, and macOS privacy permissions are tied to it.
+  // To ship with a Developer ID instead, set mac.identity, re-enable hardenedRuntime and notarize.
+  if (context.packager.platformSpecificBuildOptions.identity === null) {
+    execFileSync('codesign', ['--force', '--deep', '--sign', '-', app], {stdio: 'inherit'});
+    execFileSync('codesign', ['--verify', '--deep', '--strict', app], {stdio: 'inherit'});
+    console.log(`  • after-pack  ad-hoc signed ${path.basename(app)}`);
+  }
 };

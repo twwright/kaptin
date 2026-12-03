@@ -1,20 +1,14 @@
 'use strict';
 
-import {app} from 'electron';
-import {is} from 'electron-util';
-import * as Sentry from '@sentry/electron';
-import {settings} from '../common/settings';
+// Kap reported errors to Wulkano's Sentry project. Kaptin does not send telemetry anywhere,
+// so this keeps the call sites' API and only logs locally (electron-log captures console output).
+export const isSentryEnabled = false;
 
-const SENTRY_PUBLIC_DSN = 'https://2dffdbd619f34418817f4db3309299ce@sentry.io/255536';
-
-export const isSentryEnabled = !is.development && settings.get('allowAnalytics');
-
-if (isSentryEnabled) {
-  const release = `${app.name}@${app.getVersion()}`.toLowerCase();
-  Sentry.init({
-    dsn: SENTRY_PUBLIC_DSN,
-    release
-  });
-}
+const Sentry = {
+  captureException(error: unknown) {
+    console.error(error);
+    return '';
+  }
+};
 
 export default Sentry;

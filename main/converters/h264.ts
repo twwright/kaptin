@@ -7,23 +7,23 @@ import os from 'os';
 import {Format} from '../common/types';
 import fs from 'fs';
 
+// Trim with input-side seeking (`-ss`/`-to` before `-i`). Kap put them after `-i`, which makes ffmpeg
+// decode the recording from the very start up to the trim point on every export and every GIF pass.
+// When transcoding, input seeking is frame-accurate, so the output is the same.
+const seekArgs = (options: ConvertOptions, condition: boolean) => ({
+  args: ['-ss', options.startTime.toString(), '-to', options.endTime.toString()],
+  if: condition
+});
+
 // `time ffmpeg -i original.mp4 -vf fps=30,scale=480:-1::flags=lanczos,palettegen palette.png`
 // `time ffmpeg -i original.mp4 -i palette.png -filter_complex 'fps=30,scale=-1:-1:flags=lanczos[x]; [x][1:v]paletteuse' palette.gif`
 const convertToGif = PCancelable.fn(async (options: ConvertOptions, onCancel: PCancelable.OnCancelFunction) => {
   const palettePath = tempy.file({extension: 'png'});
 
   const paletteProcess = convert(palettePath, {shouldTrack: false}, conditionalArgs(
+    seekArgs(options, options.shouldCrop),
     '-i', options.inputPath,
     '-vf', `fps=${options.fps}${options.shouldCrop ? `,scale=${options.width}:${options.height}:flags=lanczos` : ''},palettegen`,
-    {
-      args: [
-        '-ss',
-        options.startTime.toString(),
-        '-to',
-        options.endTime.toString()
-      ],
-      if: options.shouldCrop
-    },
     palettePath
   ));
 
@@ -45,6 +45,7 @@ const convertToGif = PCancelable.fn(async (options: ConvertOptions, onCancel: PC
     startTime: options.startTime,
     endTime: options.endTime
   }, conditionalArgs(
+    seekArgs(options, options.shouldCrop),
     '-i', options.inputPath,
     {
       args: [
@@ -63,15 +64,6 @@ const convertToGif = PCancelable.fn(async (options: ConvertOptions, onCancel: PC
       if: !hasPalette
     },
     '-loop', shouldLoop ? '0' : '-1', // 0 == forever; -1 == no loop
-    {
-      args: [
-        '-ss',
-        options.startTime.toString(),
-        '-to',
-        options.endTime.toString()
-      ],
-      if: options.shouldCrop
-    },
     options.outputPath
   ));
 
@@ -109,6 +101,7 @@ const convertToMp4 = (options: ConvertOptions) => convert(options.outputPath, {
   startTime: options.startTime,
   endTime: options.endTime
 }, conditionalArgs(
+  seekArgs(options, options.shouldCrop || !areDimensionsEven(options)),
   '-i', options.inputPath,
   '-r', options.fps.toString(),
   {
@@ -118,11 +111,7 @@ const convertToMp4 = (options: ConvertOptions) => convert(options.outputPath, {
   {
     args: [
       '-s',
-      `${makeEven(options.width)}x${makeEven(options.height)}`,
-      '-ss',
-      options.startTime.toString(),
-      '-to',
-      options.endTime.toString()
+      `${makeEven(options.width)}x${makeEven(options.height)}`
     ],
     if: options.shouldCrop || !areDimensionsEven(options)
   },
@@ -137,11 +126,15 @@ const convertToWebm = (options: ConvertOptions) => convert(options.outputPath, {
   startTime: options.startTime,
   endTime: options.endTime
 }, conditionalArgs(
+  seekArgs(options, options.shouldCrop || !areDimensionsEven(options)),
   '-i', options.inputPath,
   // http://wiki.webmproject.org/ffmpeg
   // https://trac.ffmpeg.org/wiki/Encode/VP9
   '-threads', Math.max(os.cpus().length - 1, 1).toString(),
   '-deadline', 'good', // `best` is twice as slow and only slighty better
+  // Kap left these at libvpx's defaults (cpu-used 0, one row thread), its slowest setting.
+  '-cpu-used', '2',
+  '-row-mt', '1',
   '-b:v', '1M', // Bitrate (same as the MP4)
   '-codec:v', 'vp9',
   '-codec:a', 'vorbis',
@@ -155,11 +148,7 @@ const convertToWebm = (options: ConvertOptions) => convert(options.outputPath, {
   {
     args: [
       '-s',
-      `${makeEven(options.width)}x${makeEven(options.height)}`,
-      '-ss',
-      options.startTime.toString(),
-      '-to',
-      options.endTime.toString()
+      `${makeEven(options.width)}x${makeEven(options.height)}`
     ],
     if: options.shouldCrop || !areDimensionsEven(options)
   },
@@ -174,6 +163,7 @@ const convertToAv1 = (options: ConvertOptions) => convert(options.outputPath, {
   startTime: options.startTime,
   endTime: options.endTime
 }, conditionalArgs(
+  seekArgs(options, options.shouldCrop || !areDimensionsEven(options)),
   '-i', options.inputPath,
   '-r', options.fps.toString(),
   '-c:v', 'libaom-av1',
@@ -193,11 +183,7 @@ const convertToAv1 = (options: ConvertOptions) => convert(options.outputPath, {
   {
     args: [
       '-s',
-      `${makeEven(options.width)}x${makeEven(options.height)}`,
-      '-ss',
-      options.startTime.toString(),
-      '-to',
-      options.endTime.toString()
+      `${makeEven(options.width)}x${makeEven(options.height)}`
     ],
     if: options.shouldCrop || !areDimensionsEven(options)
   },
@@ -212,6 +198,7 @@ const convertToHevc = (options: ConvertOptions) => convert(options.outputPath, {
   startTime: options.startTime,
   endTime: options.endTime
 }, conditionalArgs(
+  seekArgs(options, options.shouldCrop || !areDimensionsEven(options)),
   '-i', options.inputPath,
   '-r', options.fps.toString(),
   '-c:v', 'libx265',
@@ -225,11 +212,7 @@ const convertToHevc = (options: ConvertOptions) => convert(options.outputPath, {
   {
     args: [
       '-s',
-      `${makeEven(options.width)}x${makeEven(options.height)}`,
-      '-ss',
-      options.startTime.toString(),
-      '-to',
-      options.endTime.toString()
+      `${makeEven(options.width)}x${makeEven(options.height)}`
     ],
     if: options.shouldCrop || !areDimensionsEven(options)
   },
@@ -244,6 +227,7 @@ const convertToApng = (options: ConvertOptions) => convert(options.outputPath, {
   startTime: options.startTime,
   endTime: options.endTime
 }, conditionalArgs(
+  seekArgs(options, options.shouldCrop),
   '-i', options.inputPath,
   '-vf', `fps=${options.fps}${options.shouldCrop ? `,scale=${options.width}:${options.height}:flags=lanczos` : ''}`,
   // Strange for APNG instead of -loop it uses -plays see: https://stackoverflow.com/questions/43795518/using-ffmpeg-to-create-looping-apng
@@ -251,15 +235,6 @@ const convertToApng = (options: ConvertOptions) => convert(options.outputPath, {
   {
     args: ['-an'],
     if: options.shouldMute
-  },
-  {
-    args: [
-      '-ss',
-      options.startTime.toString(),
-      '-to',
-      options.endTime.toString()
-    ],
-    if: options.shouldCrop
   },
   options.outputPath
 ));
@@ -272,10 +247,9 @@ export const crop = (options: ConvertOptions) => convert(options.outputPath, {
   startTime: options.startTime,
   endTime: options.endTime
 }, conditionalArgs(
+  seekArgs(options, true),
   '-i', options.inputPath,
   '-s', `${makeEven(options.width)}x${makeEven(options.height)}`,
-  '-ss', options.startTime.toString(),
-  '-to', options.endTime.toString(),
   options.outputPath
 ));
 

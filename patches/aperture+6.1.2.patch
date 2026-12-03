@@ -1,0 +1,30 @@
+diff --git a/node_modules/aperture/index.js b/node_modules/aperture/index.js
+index 46943a2..bacec69 100644
+--- a/node_modules/aperture/index.js
++++ b/node_modules/aperture/index.js
+@@ -12,6 +12,10 @@ const delay = require('delay');
+ const log = debuglog('aperture');
+ const getRandomId = () => Math.random().toString(36).slice(2, 15);
+ 
++// Kaptin: 5 s was too short on recent macOS, especially on the first recording after login or a
++// permission change (wulkano/kap#921, #1063). Kaptin also retries a timed-out start once.
++const RECORDER_START_TIMEOUT_MS = 20000;
++
+ // Workaround for https://github.com/electron/electron/issues/9459
+ const BIN = path.join(electronUtil.fixPathForAsarUnpack(__dirname), 'aperture');
+ 
+@@ -115,12 +119,12 @@ class Aperture {
+ 					return;
+ 				}
+ 
+-				const error = new Error('Could not start recording within 5 seconds');
++				const error = new Error(`Could not start recording within ${RECORDER_START_TIMEOUT_MS / 1000} seconds`);
+ 				error.code = 'RECORDER_TIMEOUT';
+ 				this.recorder.kill();
+ 				delete this.recorder;
+ 				reject(error);
+-			}, 5000);
++			}, RECORDER_START_TIMEOUT_MS);
+ 
+ 			(async () => {
+ 				try {

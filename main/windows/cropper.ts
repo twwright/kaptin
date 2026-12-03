@@ -12,27 +12,17 @@ const croppers = new Map<number, BrowserWindow>();
 let notificationId: number | undefined;
 let isOpen = false;
 
-const closeAllCroppers = () => {
-  screen.removeAllListeners('display-removed');
-  screen.removeAllListeners('display-added');
+// Kap created a fresh cropper window per display, and booted its renderer, every time the cropper opened,
+// which is most of the multi-second delay after clicking the menu bar icon (wulkano/kap#1125).
+// Kaptin keeps one hidden, fully loaded window per display ready, so opening only has to show it.
+// Used windows are still destroyed on close, as before, so no state carries over between uses.
+type WarmCropper = {window: BrowserWindow; loaded: Promise<void>; bounds: Electron.Rectangle};
+const warmCroppers = new Map<number, WarmCropper>();
+let isCreatingWarmCropper = false;
+let isQuitting = false;
+let prewarmTimer: NodeJS.Timeout | undefined;
 
-  for (const [id, cropper] of croppers) {
-    cropper.destroy();
-    croppers.delete(id);
-  }
-
-  isOpen = false;
-
-  if (notificationId !== undefined) {
-    systemPreferences.unsubscribeWorkspaceNotification(notificationId);
-    notificationId = undefined;
-  }
-};
-
-const openCropper = (display: Display, activeDisplayId?: number) => {
-  const {id, bounds} = display;
-  const {x, y, width, height} = bounds;
-
+const createCropperWindow = ({x, y, width, height}: Electron.Rectangle) => {
   const cropper = new BrowserWindow({
     x,
     y,
@@ -53,10 +43,129 @@ const openCropper = (display: Display, activeDisplayId?: number) => {
   });
 
   loadRoute(cropper, 'cropper');
-
   cropper.setAlwaysOnTop(true, 'screen-saver', 1);
+  return cropper;
+};
 
-  cropper.webContents.on('did-finish-load', () => {
+const discardWarmCroppers = () => {
+  for (const {window} of warmCroppers.values()) {
+    if (!window.isDestroyed()) {
+      window.destroy();
+    }
+  }
+
+  warmCroppers.clear();
+};
+
+const prewarmCroppers = () => {
+  if (isQuitting || isOpen) {
+    return;
+  }
+
+  const displays = screen.getAllDisplays();
+  const displayIds = new Set(displays.map(display => display.id));
+
+  // Drop windows for displays that are gone or have changed size.
+  for (const [id, warm] of warmCroppers) {
+    const display = displays.find(display => display.id === id);
+    const {x, y, width, height} = display?.bounds ?? {};
+    if (!displayIds.has(id) || warm.window.isDestroyed() ||
+      warm.bounds.x !== x || warm.bounds.y !== y || warm.bounds.width !== width || warm.bounds.height !== height) {
+      if (!warm.window.isDestroyed()) {
+        warm.window.destroy();
+      }
+
+      warmCroppers.delete(id);
+    }
+  }
+
+  for (const display of displays) {
+    if (warmCroppers.has(display.id)) {
+      continue;
+    }
+
+    isCreatingWarmCropper = true;
+    let window: BrowserWindow;
+    try {
+      window = createCropperWindow(display.bounds);
+    } finally {
+      isCreatingWarmCropper = false;
+    }
+
+    const loaded = new Promise<void>(resolve => {
+      window.webContents.once('did-finish-load', () => {
+        resolve();
+      });
+    });
+    warmCroppers.set(display.id, {window, loaded, bounds: {...display.bounds}});
+  }
+};
+
+const schedulePrewarm = (delayMs = 400) => {
+  if (prewarmTimer) {
+    clearTimeout(prewarmTimer);
+  }
+
+  prewarmTimer = setTimeout(() => {
+    prewarmTimer = undefined;
+    prewarmCroppers();
+  }, delayMs);
+};
+
+const takeWarmCropper = (display: Display) => {
+  const warm = warmCroppers.get(display.id);
+  warmCroppers.delete(display.id);
+
+  if (!warm || warm.window.isDestroyed()) {
+    return undefined;
+  }
+
+  const {x, y, width, height} = display.bounds;
+  if (warm.bounds.x !== x || warm.bounds.y !== y || warm.bounds.width !== width || warm.bounds.height !== height) {
+    warm.window.destroy();
+    return undefined;
+  }
+
+  return warm;
+};
+
+const closeAllCroppers = () => {
+  // Only remove this session's listeners; the warm-window listeners registered at launch must stay.
+  screen.removeListener('display-removed', onDisplayRemovedWhileOpen);
+  screen.removeListener('display-added', onDisplayAddedWhileOpen);
+
+  for (const [id, cropper] of croppers) {
+    cropper.destroy();
+    croppers.delete(id);
+  }
+
+  isOpen = false;
+
+  if (notificationId !== undefined) {
+    systemPreferences.unsubscribeWorkspaceNotification(notificationId);
+    notificationId = undefined;
+  }
+
+  schedulePrewarm();
+};
+
+const openCropper = (display: Display, activeDisplayId?: number) => {
+  const {id, bounds} = display;
+  const {x, y, width, height} = bounds;
+
+  const warm = takeWarmCropper(display);
+  const cropper = warm?.window ?? createCropperWindow(bounds);
+  const loaded = warm?.loaded ?? new Promise<void>(resolve => {
+    cropper.webContents.once('did-finish-load', () => {
+      resolve();
+    });
+  });
+
+  loaded.then(() => {
+    if (cropper.isDestroyed()) {
+      return;
+    }
+
     const isActive = activeDisplayId === id;
     const displayInfo = {
       isActive,
@@ -102,8 +211,8 @@ const openCropperWindow = async () => {
         type: 'warning',
         buttons: ['Open System Preferences', 'Continue'],
         defaultId: 1,
-        message: 'Kap cannot access the microphone.',
-        detail: 'Audio recording is enabled but Kap does not have access to the microphone. Continue without audio or grant Kap access to the microphone the System Preferences.',
+        message: 'Kaptin cannot access the microphone.',
+        detail: 'Audio recording is enabled but Kaptin does not have access to the microphone. Continue without audio or grant Kaptin access to the microphone in System Settings.',
         cancelId: 2
       });
 
@@ -145,33 +254,36 @@ const openCropperWindow = async () => {
     closeAllCroppers();
   });
 
-  screen.on('display-removed', (_, oldDisplay) => {
-    const {id} = oldDisplay;
-    const cropper = croppers.get(id);
-
-    if (!cropper) {
-      return;
-    }
-
-    const wasFocused = cropper.isFocused();
-
-    cropper.removeAllListeners('closed');
-    cropper.destroy();
-    croppers.delete(id);
-
-    if (wasFocused) {
-      const activeDisplayId = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).id;
-      if (croppers.has(activeDisplayId)) {
-        croppers.get(activeDisplayId)?.focus();
-      }
-    }
-  });
-
-  screen.on('display-added', (_, newDisplay) => {
-    const cropper = openCropper(newDisplay);
-    cropper.showInactive();
-  });
+  screen.on('display-removed', onDisplayRemovedWhileOpen);
+  screen.on('display-added', onDisplayAddedWhileOpen);
 };
+
+function onDisplayRemovedWhileOpen(_: unknown, oldDisplay: Display) {
+  const {id} = oldDisplay;
+  const cropper = croppers.get(id);
+
+  if (!cropper) {
+    return;
+  }
+
+  const wasFocused = cropper.isFocused();
+
+  cropper.removeAllListeners('closed');
+  cropper.destroy();
+  croppers.delete(id);
+
+  if (wasFocused) {
+    const activeDisplayId = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).id;
+    if (croppers.has(activeDisplayId)) {
+      croppers.get(activeDisplayId)?.focus();
+    }
+  }
+}
+
+function onDisplayAddedWhileOpen(_: unknown, newDisplay: Display) {
+  const cropper = openCropper(newDisplay);
+  cropper.showInactive();
+}
 
 const preventDefault = (event: any) => event.preventDefault();
 
@@ -227,12 +339,35 @@ const setRecordingCroppers = () => {
 
 const isCropperOpen = () => isOpen;
 
-app.on('before-quit', closeAllCroppers);
+app.on('before-quit', () => {
+  isQuitting = true;
+  if (prewarmTimer) {
+    clearTimeout(prewarmTimer);
+  }
+
+  closeAllCroppers();
+  discardWarmCroppers();
+});
 
 app.on('browser-window-created', () => {
-  if (!isCropperOpen()) {
+  if (!isCropperOpen() && !isCreatingWarmCropper) {
     app.dock.show();
   }
+});
+
+// Ready the first cropper shortly after launch, and keep the warm windows matched to the displays.
+app.whenReady().then(() => {
+  schedulePrewarm(1500);
+
+  const refreshWarmCroppers = () => {
+    if (!isOpen) {
+      schedulePrewarm();
+    }
+  };
+
+  screen.on('display-added', refreshWarmCroppers);
+  screen.on('display-removed', refreshWarmCroppers);
+  screen.on('display-metrics-changed', refreshWarmCroppers);
 });
 
 windowManager.setCropper({
