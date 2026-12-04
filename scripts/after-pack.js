@@ -67,12 +67,36 @@ exports.default = async context => {
   console.log(`  • after-pack  all ${checked} Mach-O files in ${path.basename(app)} include arm64`);
 
   // Kaptin is built without a Developer ID (package.json sets mac.identity to null). Packaging edits
-  // Info.plist and adds helpers, so seal the bundle with an ad-hoc signature: Apple silicon will not run
-  // code without a valid signature, and macOS privacy permissions are tied to it.
+  // Info.plist and adds helpers, so seal the bundle here: Apple silicon will not run code without a
+  // valid signature, and macOS privacy permissions are tied to it.
+  // An ad-hoc signature's designated requirement is the build's own hash, so every build looks like a
+  // new app and Screen Recording has to be granted again. A stable local certificate keeps it:
+  // $KAPTIN_SIGN_IDENTITY, else "windowbar Local Signing" (Theseus's, made by
+  // ~/windowbar/scripts/make-signing-cert.sh) if it's in the keychain, else ad-hoc.
   // To ship with a Developer ID instead, set mac.identity, re-enable hardenedRuntime and notarize.
   if (context.packager.platformSpecificBuildOptions.identity === null) {
-    execFileSync('codesign', ['--force', '--deep', '--sign', '-', app], {stdio: 'inherit'});
+    const identity = signingIdentity();
+    const entitlements = path.join(context.packager.info.projectDir, 'build', 'entitlements.mac.inherit.plist');
+    execFileSync('codesign', ['--force', '--deep', '--sign', identity, '--entitlements', entitlements, app], {stdio: 'inherit'});
     execFileSync('codesign', ['--verify', '--deep', '--strict', app], {stdio: 'inherit'});
-    console.log(`  • after-pack  ad-hoc signed ${path.basename(app)}`);
+    console.log(`  • after-pack  signed ${path.basename(app)} with ${identity === '-' ? 'an ad-hoc signature (permissions reset each build)' : `"${identity}"`}`);
   }
+};
+
+const LOCAL_IDENTITY = 'windowbar Local Signing';
+
+const signingIdentity = () => {
+  if (process.env.KAPTIN_SIGN_IDENTITY) {
+    return process.env.KAPTIN_SIGN_IDENTITY;
+  }
+
+  try {
+    // Without -v: the self-signed certificate is "not trusted", but codesign uses it all the same.
+    const identities = execFileSync('security', ['find-identity', '-p', 'codesigning'], {encoding: 'utf8'});
+    if (identities.includes(`"${LOCAL_IDENTITY}"`)) {
+      return LOCAL_IDENTITY;
+    }
+  } catch {}
+
+  return '-';
 };

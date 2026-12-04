@@ -50,7 +50,7 @@ Other scripts: `yarn start` (run from source), `yarn build-native` (rebuild the 
 
 A packaged build run from `dist/` offers to move itself to /Applications, which replaces any installed Kaptin. Choose Quit to keep the installed copy.
 
-Builds are ad-hoc signed, which is enough to run on the Mac that built them. macOS ties Screen Recording access to the signature, so after installing a new build you may need to switch Kaptin off and on again in System Settings. To distribute Kaptin, set `build.mac.identity` to a Developer ID, turn `hardenedRuntime` back on, and notarize.
+Builds are signed with a local self-signed certificate when one is in the keychain: `$KAPTIN_SIGN_IDENTITY`, else "windowbar Local Signing" (Theseus's; create it with `~/windowbar/scripts/make-signing-cert.sh`). macOS ties Screen Recording access to the signature, and that certificate keeps it the same across builds, so the permission survives reinstalls. Without one, builds are ad-hoc signed and need the permission granted again after each install. To distribute Kaptin, set `build.mac.identity` to a Developer ID, turn `hardenedRuntime` back on, and notarize.
 
 ## Brand
 
