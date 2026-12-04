@@ -49,6 +49,7 @@
     "gifsicle": "^5.2.0",
     "got": "^9.6.0",
     "is-online": "^8.4.0",
+    "koffi": "^3.4.0",
     "lodash": "^4.17.21",
     "mac-open-with": "^1.2.3",
     "mac-screen-capture-permissions": "^1.1.0",
@@ -235,10 +236,12 @@
       ]
     },
     "files": [
-      "static",
       "dist-js/**/*",
       "!renderer",
       "renderer/out"
+    ],
+    "asarUnpack": [
+      "node_modules/@koromix/koffi-darwin-arm64/**"
     ],
     "mac": {
       "category": "public.app-category.productivity",

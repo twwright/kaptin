@@ -1,17 +1,17 @@
 'use strict';
 
-import {Tray} from 'electron';
+import {nativeImage, Tray} from 'electron';
 import {KeyboardEvent} from 'electron/main';
-import path from 'path';
 import {getCogMenu} from './menus/cog';
 import {getRecordMenu} from './menus/record';
 import {track} from './common/analytics';
 import {openFiles} from './utils/open-files';
 import {windowManager} from './windows/manager';
 import {pauseRecording, resumeRecording, stopRecording} from './aperture';
+import {TrayIcon} from './tray-icon';
 
 let tray: Tray;
-let trayAnimation: NodeJS.Timeout | undefined;
+const icon = new TrayIcon();
 
 const openContextMenu = async () => {
   tray.popUpContextMenu(await getCogMenu());
@@ -28,7 +28,8 @@ const openPausedContextMenu = async () => {
 const openCropperWindow = () => windowManager.cropper?.open();
 
 export const initializeTray = () => {
-  tray = new Tray(path.join(__dirname, '..', 'static', 'menubarDefaultTemplate.png'));
+  tray = new Tray(nativeImage.createEmpty());
+  icon.attach(tray);
   tray.on('click', openCropperWindow);
   tray.on('right-click', openContextMenu);
   tray.on('drop-files', (_, files) => {
@@ -45,20 +46,16 @@ export const disableTray = () => {
 };
 
 export const resetTray = () => {
-  if (trayAnimation) {
-    clearTimeout(trayAnimation);
-  }
-
   tray.removeAllListeners('click');
   tray.removeAllListeners('right-click');
 
-  tray.setImage(path.join(__dirname, '..', 'static', 'menubarDefaultTemplate.png'));
+  icon.set('idle');
   tray.on('click', openCropperWindow);
   tray.on('right-click', openContextMenu);
 };
 
 export const setRecordingTray = () => {
-  animateIcon();
+  icon.set('recording');
 
   tray.removeAllListeners('right-click');
 
@@ -68,13 +65,9 @@ export const setRecordingTray = () => {
 };
 
 export const setPausedTray = () => {
-  if (trayAnimation) {
-    clearTimeout(trayAnimation);
-  }
-
   tray.removeAllListeners('right-click');
 
-  tray.setImage(path.join(__dirname, '..', 'static', 'pauseTemplate.png'));
+  icon.set('paused');
   tray.once('click', resumeRecording);
   tray.on('right-click', openPausedContextMenu);
 };
@@ -87,25 +80,3 @@ const onRecordingTrayClick = (event: KeyboardEvent) => {
 
   stopRecording();
 };
-
-const animateIcon = async () => new Promise<void>(resolve => {
-  const interval = 20;
-  let i = 0;
-
-  const next = () => {
-    trayAnimation = setTimeout(() => {
-      const number = String(i++).padStart(5, '0');
-      const filename = `loading_${number}Template.png`;
-
-      try {
-        tray.setImage(path.join(__dirname, '..', 'static', 'menubar-loading', filename));
-        next();
-      } catch {
-        trayAnimation = undefined;
-        resolve();
-      }
-    }, interval);
-  };
-
-  next();
-});

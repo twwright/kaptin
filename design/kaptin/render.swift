@@ -1,9 +1,6 @@
 // Draws Kaptin's shipped raster assets from the viewfinder grid (design/kaptin/brand.py is the SVG twin).
-//   build/icon.icns                         app icon, every size from 16 to 1024
-//   static/menubarDefaultTemplate(@2x).png  tray, idle
-//   static/pauseTemplate(@2x).png           tray, paused
-//   static/menubar-loading/loading_NNNNNTemplate(@2x).png
-//                                           tray, recording: the centre grows into a stop square, then holds
+//   build/icon.icns   app icon, every size from 16 to 1024
+// The menu bar icon is drawn at run time, animated, by main/tray-icon.ts.
 // Usage (from the repo root): swift design/kaptin/render.swift
 import AppKit
 
@@ -11,9 +8,6 @@ let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
 
 // The mark on a 7x7 grid. "#" is a white block, "R" the record-red block.
 let viewfinder = ["##...##", "#.....#", ".......", "...R...", ".......", "#.....#", "##...##"]
-let pause = ["##...##", "#.....#", "..R.R..", "..R.R..", "..R.R..", "#.....#", "##...##"]
-// Order the stop square's nine cells fill in, centre first then clockwise from the top.
-let stopOrder = [(3, 3), (2, 3), (2, 4), (3, 4), (4, 4), (4, 3), (4, 2), (3, 2), (2, 2)]
 
 func rgb(_ hex: UInt32, _ alpha: CGFloat = 1) -> CGColor {
     CGColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
@@ -131,46 +125,4 @@ func writeIcns() {
     print("wrote", out.path)
 }
 
-// MARK: tray (18 pt template images: black + alpha, macOS recolours them)
-
-/// @2x is a 36 px canvas, cells of 4 on a 5 pitch (34 px mark, 1 px margin).
-/// @1x is 18 px, solid 2 px cells (14 px mark, 2 px margin): there is no room for gaps.
-func tray(_ grid: [String], scale: Int, show: (Int, Int, Character) -> Bool = { _, _, _ in true }) -> CGContext {
-    let px = 18 * scale
-    let ctx = canvas(px)
-    let (pitch, size, origin): (CGFloat, CGFloat, CGFloat) = scale == 2 ? (5, 4, 1) : (2, 2, 2)
-    drawGrid(ctx, grid, x0: origin, y0: origin, pitch: pitch, size: size, radius: scale == 2 ? 1 : 0) { r, c, ch in
-        show(r, c, ch) ? rgb(0x000000) : nil
-    }
-    return ctx
-}
-
-func writeTray() {
-    let stat = root.appendingPathComponent("static")
-    for scale in [1, 2] {
-        let suffix = scale == 2 ? "@2x" : ""
-        save(tray(viewfinder, scale: scale), stat.appendingPathComponent("menubarDefaultTemplate\(suffix).png"))
-        save(tray(pause, scale: scale), stat.appendingPathComponent("pauseTemplate\(suffix).png"))
-    }
-
-    // Recording: main/tray.ts steps one frame every 20 ms until a file is missing, then holds the last frame.
-    // Each of the nine stop-square cells appears in turn and holds for 3 frames (~0.55 s in all).
-    let dir = stat.appendingPathComponent("menubar-loading")
-    try? FileManager.default.removeItem(at: dir)
-    let frames = stopOrder.count * 3
-    let stopGrid = ["##...##", "#.....#", "..###..", "..###..", "..###..", "#.....#", "##...##"]
-    for frame in 0..<frames {
-        let shown = Set(stopOrder.prefix(frame / 3 + 1).map { "\($0.0),\($0.1)" })
-        for scale in [1, 2] {
-            let ctx = tray(stopGrid, scale: scale) { r, c, _ in
-                !(2...4).contains(r) || !(2...4).contains(c) || shown.contains("\(r),\(c)")
-            }
-            let name = String(format: "loading_%05dTemplate%@.png", frame, scale == 2 ? "@2x" : "")
-            save(ctx, dir.appendingPathComponent(name))
-        }
-    }
-    print("wrote tray icons and \(frames) recording frames to", stat.path)
-}
-
 writeIcns()
-writeTray()

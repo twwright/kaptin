@@ -6,12 +6,19 @@ import {connect, CropperContainer} from '../../containers';
 import {handleKeyboardActivation} from '../../utils/inputs';
 import remote from '../../utils/remote';
 
-// Same blocks as design/kaptin/final/mark-color.svg (96-unit grid: 12-unit blocks on a 14-unit pitch).
+// The Kaptin mark on a 96-unit grid: 12-unit blocks on a 14-unit pitch, as in design/kaptin/final.
+// Four corner brackets round a 3x3 core of separate blocks, the same mark as the menu bar icon.
 const BRACKET_BLOCKS = [
   [0, 0], [14, 0], [0, 14],
   [70, 0], [84, 0], [84, 14],
   [0, 70], [0, 84], [14, 84],
   [84, 70], [70, 84], [84, 84]
+];
+
+// The core: all red, as separate blocks, so the button reads as "record". (The menu bar's idle
+// icon has a single red block; this button is the moment before recording.)
+const CORE_BLOCKS = [
+  [28, 28], [42, 28], [56, 28], [28, 42], [42, 42], [56, 42], [28, 56], [42, 56], [56, 56]
 ];
 
 const getMediaNode = async deviceId => new Promise((resolve, reject) => {
@@ -133,12 +140,14 @@ const RecordButton = ({
       onKeyDown={handleKeyboardActivation(startRecording)}
     >
       <div className="outer" onMouseDown={startRecording}>
-        {/* The Kaptin mark: four bracket corners of rounded blocks framing the red record light. */}
+        {/* The Kaptin mark: bracket corners round a core of red blocks, dimmed until there's an area to record. */}
         <svg className="mark" viewBox="-4 -4 104 104" aria-hidden="true">
           <g className="brackets">
             {BRACKET_BLOCKS.map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="12" height="12" rx="3"/>)}
           </g>
-          <rect className="light" x="27" y="27" width="42" height="42" rx="10.5"/>
+          <g className="core">
+            {CORE_BLOCKS.map(([x, y]) => <rect key={`${x}-${y}`} className="dot" x={x} y={y} width="12" height="12" rx="3"/>)}
+          </g>
         </svg>
         {showFirstRipple && <div className="ripple first" onAnimationIteration={shouldFirstStop}/>}
         {showSecondRipple && <div className="ripple second" onAnimationIteration={shouldSecondStop}/>}
@@ -180,20 +189,23 @@ const RecordButton = ({
               transition: transform 0.35s var(--spring), opacity 0.2s ease-out;
             }
 
-            .light {
-              fill: var(--kaptin-red);
+            .core {
               opacity: 0.4;
-              transform-origin: 48px 48px;
-              transition: transform 0.35s var(--spring), opacity 0.2s ease-out, filter 0.2s ease-out;
+              transition: opacity 0.2s ease-out, filter 0.2s ease-out;
             }
 
-            .cropper-exists .brackets {
+            .dot {
+              fill: var(--kaptin-red);
+              transition: fill 0.12s ease-out;
+            }
+
+            .cropper-exists .brackets,
+            .cropper-exists .core {
               opacity: 1;
             }
 
-            .cropper-exists .light {
-              opacity: 1;
-              filter: drop-shadow(0 0 6px rgba(255, 59, 48, 0.75));
+            .cropper-exists .core {
+              filter: drop-shadow(0 0 4px rgba(255, 59, 48, 0.6));
             }
 
             .cropper-exists .outer:hover {
@@ -204,7 +216,7 @@ const RecordButton = ({
               transform: scale(0.86);
             }
 
-            .cropper-exists .outer:hover .light {
+            .cropper-exists .outer:hover .dot {
               fill: var(--kaptin-red-light);
             }
 

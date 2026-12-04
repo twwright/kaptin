@@ -16,15 +16,18 @@ OUT = os.path.join(HERE, "final")
 os.makedirs(OUT, exist_ok=True)
 
 GRID = MARKS["03-viewfinder"][1]
-# Tray states drawn on the same 7x7 grid ('R' is drawn at full alpha in template images).
-STOP = ["##...##", "#.....#", "..RRR..", "..RRR..", "..RRR..", "#.....#", "##...##"]
-PAUSE = ["##...##", "#.....#", "..R.R..", "..R.R..", "..R.R..", "#.....#", "##...##"]
+# Menu bar states: the viewfinder with its 3x3 core filled in. The app draws these itself, animated,
+# in main/tray-icon.ts; these stills are for the brand sheet. Recording shows the core once the swirl is done.
+IDLE = ["##...##", "#.....#", "..##R..", "..###..", "..###..", "#.....#", "##...##"]
+RECORDING = ["##...##", "#.....#", "..RRR..", "..RRR..", "..RRR..", "#.....#", "##...##"]
+PAUSE = ["##...##", "#.....#", "..R#R..", "..R#R..", "..R#R..", "#.....#", "##...##"]
 
 
-def menubar(grid):
-    """18 pt template image drawn on the 36 px @2x grid. macOS recolours it."""
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36">'
-            + blocks(grid, "#000", "#000", 1, 1, pitch=5, size=4, r=1) + "</svg>\n")
+def menubar(grid, plain):
+    """23 pt colour image on Theseus's menu bar grid: 2.5 pt blocks, 3 pt pitch, 0.6 pt corners.
+    Plain blocks are white on a dark menu bar and black at 85% on a light one."""
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 23 23" width="23" height="23">'
+            + blocks(grid, plain, RED, 1, 1, pitch=3, size=2.5, r=0.6) + "</svg>\n")
 
 
 def clear_icon():
@@ -49,9 +52,9 @@ FILES = {
     "mark-mono-white.svg": mark_svg(GRID, WHITE, WHITE),
     "mark-mono-red.svg": mark_svg(GRID, RED, RED),
     # menu bar states
-    "menubar-idle-template.svg": menubar(GRID),
-    "menubar-recording-template.svg": menubar(STOP),
-    "menubar-paused-template.svg": menubar(PAUSE),
+    **{f"menubar-{state}-{bar}.svg": menubar(grid, plain)
+       for state, grid in (("idle", IDLE), ("recording", RECORDING), ("paused", PAUSE))
+       for bar, plain in (("dark", "#FFFFFF"), ("light", "#000000D9"))},
 }
 
 
@@ -81,15 +84,15 @@ svg{display:block}.hero{display:flex;align-items:center;gap:28px}.hero svg{width
 .lock{display:flex;align-items:center;gap:16px;padding:30px 36px;border-radius:16px}.lock svg{width:46px;height:46px}
 .lock span{font:600 40px/1 -apple-system,"SF Pro Display",sans-serif;letter-spacing:-.025em}
 .mb{height:30px;border-radius:10px;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 14px;font-size:13px;font-weight:500;margin-bottom:10px}
-.mb svg{width:18px;height:18px}.mbl{background:#f3f3f5}.mbd{background:#2a2a2e;color:#f5f5f7}.mbd svg{filter:invert(1)}
+.mb svg{width:23px;height:23px}.mbl{background:#f3f3f5}.mbd{background:#2a2a2e;color:#f5f5f7}
 .sw{display:flex;gap:12px}.sw div{width:150px;border-radius:12px;padding:56px 14px 12px;font:12px ui-monospace,"SF Mono",monospace}
 code{font:12.5px ui-monospace,"SF Mono",monospace;background:#f0f0f3;padding:1px 5px;border-radius:5px}'''
     ladder = "".join(f'<figure><div style="width:{s}px;height:{s}px">{inline("icon-dark.svg", f"l{s}").replace("<svg ", f"<svg style=\"width:{s}px;height:{s}px\" ", 1)}</div>{s}</figure>'
                      for s in (256, 128, 64, 32, 16))
     states = "".join(f'<div class="mb {c}"><span>{label}</span>{inline(f, "i" + c)}<span>Thu 3 Dec 9:41</span></div>'
-                     for c in ("mbl", "mbd")
-                     for f, label in (("menubar-idle-template.svg", "Idle"), ("menubar-recording-template.svg", "Recording"),
-                                      ("menubar-paused-template.svg", "Paused")))
+                     for c, bar in (("mbl", "light"), ("mbd", "dark"))
+                     for f, label in ((f"menubar-idle-{bar}.svg", "Idle"), (f"menubar-recording-{bar}.svg", "Recording"),
+                                      (f"menubar-paused-{bar}.svg", "Paused")))
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Kaptin brand set</title><style>{css}</style></head><body><main>
 <div class="hero">{inline("icon-dark.svg", "hero")}<div><h1>Kaptin</h1><p style="color:#6e6e73;margin:8px 0 0">Frame it. Record it.</p></div></div>
 <h2>App icon</h2><div class="row">
@@ -107,7 +110,7 @@ code{font:12.5px ui-monospace,"SF Mono",monospace;background:#f0f0f3;padding:1px
 <h2>Lockup</h2><div class="row">
 <div class="lock paper">{inline("mark-color.svg", "k")}<span>Kaptin</span></div>
 <div class="lock night" style="color:#fff">{inline("mark-color-reversed.svg", "k")}<span>Kaptin</span></div></div>
-<h2>Menu bar (18 pt template): idle, recording, paused</h2>{states}
+<h2>Menu bar (23 pt, colour, Theseus grid): idle, recording, paused</h2>{states}
 <h2>Colour</h2><div class="sw">
 <div style="background:#141414;color:#fff">Ink #141414</div>
 <div style="background:#FF3B30;color:#fff">Record red #FF3B30</div>

@@ -54,7 +54,7 @@ Builds are ad-hoc signed, which is enough to run on the Mac that built them. mac
 
 ## Brand
 
-The mark frames a capture area with four corner brackets and puts a red record light in the middle. It uses the same pixel-block system as Theseus. The interface follows Theseus too: ink and glass surfaces with a lit top edge, grouped settings cards, capsule buttons and springy motion, with red kept for recording. The record button is the mark itself, and the selection handles are blocks. Shared tokens live in `renderer/utils/global-styles.tsx`. Sources: `design/kaptin/marks.py` (explorations), `brand.py` (SVG set and `final/index.html`), and `render.swift` (app icon and menu bar images).
+The mark frames a capture area with four corner brackets and puts a red record light in the middle. It uses the same pixel-block system as Theseus. The interface follows Theseus too: ink and glass surfaces with a lit top edge, grouped settings cards, capsule buttons and springy motion, with red kept for recording. The record button is the mark with its core in red, and the selection handles are blocks. The menu bar icon is drawn on Theseus's menu bar grid (2.5 pt blocks on a 3 pt pitch), in white or black to suit the menu bar, with one red block at rest. While recording, red swirls round the core from that block and a glint laps it (`main/tray-icon.ts`; the alternatives considered are in `design/kaptin/menubar-animations.html`). Shared tokens live in `renderer/utils/global-styles.tsx`. Sources: `design/kaptin/marks.py` (explorations), `brand.py` (SVG set and `final/index.html`), and `render.swift` (app icon and menu bar images).
 
 ## Licence
 
