@@ -81,12 +81,20 @@ export const hasMicrophoneAccess = () => getMicrophoneAccess() === 'granted';
 
 // Screen Recording
 
-const screenCaptureFallback = promptSystemPreferences({
-  message: 'Kaptin cannot record the screen.',
-  detail: 'Kaptin needs Screen Recording access. Turn on Kaptin in System Settings › Privacy & Security › Screen & System Audio Recording, then open Kaptin again.',
-  systemPreferencesPath: 'Privacy_ScreenCapture',
-  quitAfterOpening: true
-});
+// Opens Screen & System Audio Recording with a card beside it to drag Kaptin into the list
+// (main/windows/permission-card.ts), rather than a dialog that sends you to find the "+" button.
+// Required here rather than imported: the renderer type-checks this folder through a symlink.
+const screenCaptureFallback = async () => {
+  const {guidePermission} = require('../windows/permission-card');
+  await guidePermission({
+    title: 'Screen & System Audio Recording',
+    shortTitle: 'Screen Recording',
+    pane: 'Privacy_ScreenCapture',
+    isGranted: () => hasScreenCaptureAccess(),
+    needsRelaunch: true
+  });
+  return false;
+};
 
 export const hasScreenCaptureAccess = () => {
   try {

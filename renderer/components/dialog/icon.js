@@ -1,19 +1,19 @@
 import React from 'react';
+import KaptinIcon from '../kaptin-icon';
 
 const Icon = () => {
   return (
     <div>
-      <img src="/static/kaptin-icon.svg" alt=""/>
+      <KaptinIcon size={68}/>
       <style jsx>{`
-        img {
-          width: 68px;
-          height: 68px;
-          margin: -5px;
-        }
-
         div {
           padding: 24px;
           pointer-events: none;
+        }
+
+        div :global(svg) {
+          display: block;
+          margin: -5px;
         }
       `}</style>
     </div>
