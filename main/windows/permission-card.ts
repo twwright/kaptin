@@ -25,7 +25,7 @@ export type PermissionGuide = {
 
 // The card is 290 pt wide; the window leaves room round it for the card's shadow.
 const WIDTH = 340;
-const HEIGHT = 310;
+const HEIGHT = 370;
 const GAP = 12;
 
 let card: BrowserWindow | undefined;

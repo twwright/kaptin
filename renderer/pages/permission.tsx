@@ -69,6 +69,11 @@ const Permission = () => {
             (data.needsRelaunch ? 'Reopen Kaptin to start recording.' : 'You’re all set.') :
             `In ${data.title}, drop the icon onto the app list, then switch it on.`}
         </div>
+        {!data.granted && (
+          // Each new build is signed afresh, so an entry from an older Kaptin can sit there switched on
+          // without counting. It has to be removed and added again.
+          <div className="hint">Already listed and on? Select Kaptin, click&nbsp;−, then drag it in again.</div>
+        )}
         <div className="buttons">
           {data.needsRelaunch && (
             <button type="button" className={`pill${data.granted ? ' prominent' : ''}`} title="macOS applies Screen Recording after Kaptin restarts" onClick={send('reopen')}>
@@ -159,6 +164,17 @@ const Permission = () => {
           font-size: 14px;
           font-weight: 600;
           color: var(--title-color);
+        }
+
+        .hint {
+          margin-top: 8px;
+          padding: 6px 10px;
+          border-radius: 10px;
+          font-size: 11px;
+          line-height: 1.35;
+          color: var(--subtitle-color);
+          background: var(--pill-background);
+          max-width: 240px;
         }
 
         .detail {
