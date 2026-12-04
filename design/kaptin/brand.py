@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Kaptin brand set, built from the chosen mark: the viewfinder (#03 in marks.py).
+"""Kaptin brand set, built from the chosen mark: the viewfinder (#03 in marks.py), refined.
 
-Four camera-frame corner brackets in white blocks, and one record-red block in the middle:
-the frame is what you select, the red block is the recording.
+Four camera-frame corner brackets in white blocks round a core of four record-red blocks in an X
+about one white block: the frame is what you select, the red is the recording. (The 2026-12-04
+refinement; marks.py keeps the original single red block. Options: idle-options.html.)
 
 Run:  python3 design/kaptin/brand.py  ->  design/kaptin/final/*.svg and final/index.html
 The PNG/ICNS assets the app ships are drawn by design/kaptin/render.swift from the same grid.
@@ -15,12 +16,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "final")
 os.makedirs(OUT, exist_ok=True)
 
-GRID = MARKS["03-viewfinder"][1]
-# Menu bar states: the viewfinder with its 3x3 core filled in. The app draws these itself, animated,
-# in main/tray-icon.ts; these stills are for the brand sheet. Recording shows the core once the swirl is done.
-IDLE = ["##...##", "#.....#", "..##R..", "..###..", "..###..", "#.....#", "##...##"]
-RECORDING = ["##...##", "#.....#", "..RRR..", "..RRR..", "..RRR..", "#.....#", "##...##"]
-PAUSE = ["##...##", "#.....#", "..R#R..", "..R#R..", "..R#R..", "#.....#", "##...##"]
+GRID = ["##...##", "#.....#", "..R.R..", "...#...", "..R.R..", "#.....#", "##...##"]
+# Menu bar states. The app draws these itself, animated,
+# in main/tray-icon.ts; these stills are for the brand sheet. Recording is the flip's other pose: red on the edges.
+IDLE = GRID
+RECORDING = ["##...##", "#.....#", "..#R#..", "..R#R..", "..#R#..", "#.....#", "##...##"]
+PAUSE = ["##...##", "#.....#", "..R.R..", "..R.R..", "..R.R..", "#.....#", "##...##"]
 
 
 def menubar(grid, plain):

@@ -6,8 +6,8 @@ import AppKit
 
 let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
 
-// The mark on a 7x7 grid. "#" is a white block, "R" the record-red block.
-let viewfinder = ["##...##", "#.....#", ".......", "...R...", ".......", "#.....#", "##...##"]
+// The mark on a 7x7 grid. "#" is a white block, "R" a record-red block: red corners in an X round a white centre.
+let viewfinder = ["##...##", "#.....#", "..R.R..", "...#...", "..R.R..", "#.....#", "##...##"]
 
 func rgb(_ hex: UInt32, _ alpha: CGFloat = 1) -> CGColor {
     CGColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
