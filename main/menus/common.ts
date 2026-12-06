@@ -43,6 +43,11 @@ export const getOpenFileMenuItem = () => ({
   }
 });
 
+export const getRecordingsMenuItem = () => ({
+  label: 'Recordings…',
+  click: () => windowManager.gallery?.open()
+});
+
 export const getExportHistoryMenuItem = () => ({
   label: 'Export History',
   click: () => windowManager.exports?.open(),

@@ -1,5 +1,5 @@
 import {appMenu} from 'electron-util';
-import {getAboutMenuItem, getExportHistoryMenuItem, getOpenFileMenuItem, getPreferencesMenuItem} from './common';
+import {getAboutMenuItem, getExportHistoryMenuItem, getRecordingsMenuItem, getOpenFileMenuItem, getPreferencesMenuItem} from './common';
 import {MenuItemId, MenuOptions} from './utils';
 
 const getAppMenuItem = () => {
@@ -43,6 +43,7 @@ export const defaultApplicationMenu = (): MenuOptions => [
       {
         type: 'separator'
       },
+      getRecordingsMenuItem(),
       getExportHistoryMenuItem(),
       {
         type: 'separator'

@@ -80,12 +80,9 @@ MainControls.Left = connect(
 )(Left);
 
 class Right extends React.Component {
-  // The folder Save to Disk uses (Preferences › Save to). Opening it closes the capture screen.
-  openRecordings = async () => {
-    const {settings} = remote.require('./common/settings');
-    const directory = settings.get('kapturesDir');
-    await remote.require('make-dir')(directory);
-    await remote.shell.openPath(directory);
+  // Opens the Recordings window (main/windows/gallery.ts) and closes the capture screen.
+  openRecordings = () => {
+    remote.require('./windows/manager').windowManager.gallery?.open();
     remote.getCurrentWindow().close();
   };
 
@@ -106,7 +103,7 @@ class Right extends React.Component {
               <FullscreenIcon tabIndex={advanced ? -1 : 0} onClick={enterFullscreen}/>
           }
         </div>
-        <div className="icon-slot" title="Show recordings in Finder">
+        <div className="icon-slot" title="Recordings">
           <GalleryIcon tabIndex={advanced ? -1 : 0} onClick={this.openRecordings}/>
         </div>
         <IconMenu isMenu icon={MoreIcon} tabIndex={advanced ? -1 : 0} onOpen={this.onCogMenuClick}/>

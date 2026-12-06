@@ -31,6 +31,10 @@ export interface ExportsManager {
   get: () => BrowserWindow | undefined;
 }
 
+export interface GalleryManager {
+  open: () => Promise<BrowserWindow>;
+}
+
 export interface PreferencesManager {
   open: (options?: PreferencesWindowOptions) => Promise<BrowserWindow>;
   close: () => void;
@@ -42,6 +46,7 @@ export class WindowManager {
   config?: ConfigManager;
   dialog?: DialogManager;
   exports?: ExportsManager;
+  gallery?: GalleryManager;
   preferences?: PreferencesManager;
 
   setEditor = (editorManager: EditorManager) => {
@@ -62,6 +67,10 @@ export class WindowManager {
 
   setExports = (exportsManager: ExportsManager) => {
     this.exports = exportsManager;
+  };
+
+  setGallery = (galleryManager: GalleryManager) => {
+    this.gallery = galleryManager;
   };
 
   setPreferences = (preferencesManager: PreferencesManager) => {
