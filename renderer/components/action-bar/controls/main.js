@@ -8,7 +8,8 @@ import {
   CropIcon,
   ApplicationsIcon,
   FullscreenIcon,
-  ExitFullscreenIcon
+  ExitFullscreenIcon,
+  CancelIcon
 } from '../../../vectors';
 import {connect, ActionBarContainer, CropperContainer} from '../../../containers';
 import remote from '../../../utils/remote';
@@ -38,14 +39,27 @@ class Left extends React.Component {
 
     return (
       <div className="main">
+        {/* Kap only closed on Escape or the menu bar icon; this gives the capture screen a visible way out. */}
+        <div className="close" title="Close (Esc)">
+          <CancelIcon tabIndex={advanced ? -1 : 0} onClick={() => remote.getCurrentWindow().close()}/>
+        </div>
         <div className="crop">
           <CropIcon tabIndex={advanced ? -1 : 0} onClick={toggleAdvanced}/>
         </div>
         <IconMenu isMenu icon={ApplicationsIcon} tabIndex={advanced ? -1 : 0} active={Boolean(selectedApp)} onOpen={this.openWindowsMenu}/>
         <style jsx>{mainStyle}</style>
         <style jsx>{`
+          .close {
+            margin-left: 14px;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+
           .crop {
-            margin-left: 32px;
+            margin-left: 18px;
             margin-right: 64px;
             width: 24px;
             height: 24px;

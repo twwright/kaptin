@@ -8,6 +8,8 @@ const Options = () => {
       <RightOptions/>
       <style jsx>{`
           .container {
+            /* The editor page is a window-drag area (pages/editor.tsx); controls must opt out to be clickable. */
+            -webkit-app-region: no-drag;
             display: flex;
             flex: 1;
             padding: 0 16px;

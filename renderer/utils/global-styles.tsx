@@ -165,6 +165,19 @@ const GlobalStyles = () => {
           }
 
           /* Shared Theseus-style building blocks */
+          /* Since Electron 45's Chromium, -webkit-app-region is inherited: anything inside a window-drag
+             area drags the window instead of taking clicks unless it opts out. */
+          button,
+          input,
+          select,
+          textarea,
+          a,
+          video,
+          [role='button'],
+          [tabindex] {
+            -webkit-app-region: no-drag;
+          }
+
           .glass {
             background: var(--glass-background);
             box-shadow: var(--glass-edge), var(--glass-shadow);

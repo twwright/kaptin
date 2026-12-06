@@ -30,6 +30,8 @@ const Preview = ({time, labelTime, duration, hidePreview}: Props) => {
       <div className="time">{formatTime(labelTime, {extra: duration})}</div>
       <style jsx>{`
           .container {
+            /* The editor page is a window-drag area (pages/editor.tsx); controls must opt out to be clickable. */
+            -webkit-app-region: no-drag;
             flex: 1;
             position: relative;
           }

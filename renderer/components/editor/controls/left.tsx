@@ -19,6 +19,8 @@ const LeftControls = () => {
       <div className="time">{formatTime(currentTime, {showMilliseconds: false})}</div>
       <style jsx>{`
             .container {
+              /* The editor page is a window-drag area (pages/editor.tsx); controls must opt out to be clickable. */
+              -webkit-app-region: no-drag;
               display: flex;
               color: white;
               width: 100%;

@@ -98,6 +98,8 @@ const PlayBar = () => {
       </div>
       <style jsx>{`
             .container {
+              /* The editor page is a window-drag area (pages/editor.tsx); controls must opt out to be clickable. */
+              -webkit-app-region: no-drag;
               flex: 1;
               display: flex;
               align-items: center;

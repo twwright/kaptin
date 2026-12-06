@@ -22,6 +22,18 @@ let isCreatingWarmCropper = false;
 let isQuitting = false;
 let prewarmTimer: NodeJS.Timeout | undefined;
 
+/**
+ * Where a cropper window covers a display. macOS (26, with Electron 45) keeps even a screen-saver-level
+ * frameless window below the menu bar, however it's positioned, so cover the display below its menu bar
+ * instead of asking for the whole display and ending up 38 pt lower than expected. The window's bottom
+ * then lines up with the display's, which is what the crop-area flip in aperture.ts assumes.
+ */
+const cropperArea = (display: Display): Electron.Rectangle => {
+  const {bounds, workArea} = display;
+  const top = Math.max(0, workArea.y - bounds.y);
+  return {x: bounds.x, y: bounds.y + top, width: bounds.width, height: bounds.height - top};
+};
+
 const createCropperWindow = ({x, y, width, height}: Electron.Rectangle) => {
   const cropper = new BrowserWindow({
     x,
@@ -67,7 +79,7 @@ const prewarmCroppers = () => {
   // Drop windows for displays that are gone or have changed size.
   for (const [id, warm] of warmCroppers) {
     const display = displays.find(display => display.id === id);
-    const {x, y, width, height} = display?.bounds ?? {};
+    const {x, y, width, height} = (display ? cropperArea(display) : {});
     if (!displayIds.has(id) || warm.window.isDestroyed() ||
       warm.bounds.x !== x || warm.bounds.y !== y || warm.bounds.width !== width || warm.bounds.height !== height) {
       if (!warm.window.isDestroyed()) {
@@ -86,7 +98,7 @@ const prewarmCroppers = () => {
     isCreatingWarmCropper = true;
     let window: BrowserWindow;
     try {
-      window = createCropperWindow(display.bounds);
+      window = createCropperWindow(cropperArea(display));
     } finally {
       isCreatingWarmCropper = false;
     }
@@ -106,7 +118,7 @@ const prewarmCroppers = () => {
       }
     });
 
-    warmCroppers.set(display.id, {window, loaded, bounds: {...display.bounds}});
+    warmCroppers.set(display.id, {window, loaded, bounds: {...cropperArea(display)}});
   }
 };
 
@@ -129,7 +141,7 @@ const takeWarmCropper = (display: Display) => {
     return undefined;
   }
 
-  const {x, y, width, height} = display.bounds;
+  const {x, y, width, height} = cropperArea(display);
   if (warm.bounds.x !== x || warm.bounds.y !== y || warm.bounds.width !== width || warm.bounds.height !== height) {
     warm.window.destroy();
     return undefined;
@@ -159,7 +171,8 @@ const closeAllCroppers = () => {
 };
 
 const openCropper = (display: Display, activeDisplayId?: number) => {
-  const {id, bounds} = display;
+  const {id} = display;
+  const bounds = cropperArea(display);
   const {x, y, width, height} = bounds;
 
   const warm = takeWarmCropper(display);
@@ -322,7 +335,8 @@ const selectApp = async (window: MacWindow, activateWindow: (ownerName: string) 
   const {x, y, width, height, ownerName} = window;
 
   const display = screen.getDisplayMatching({x, y, width, height});
-  const {id, bounds: {x: screenX, y: screenY}} = display;
+  const {id} = display;
+  const {x: screenX, y: screenY} = cropperArea(display);
 
   // For some reason this happened a bit too early without the timeout
   await delay(300);

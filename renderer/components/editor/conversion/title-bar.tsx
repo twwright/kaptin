@@ -119,6 +119,12 @@ const TitleBar = ({conversion, cancel, copy, retry, showInFolder}: {conversion: 
           font-weight: 600;
         }
 
+        /* The title bar drags the window; its buttons must opt out to be clickable. */
+        .icon,
+        .button {
+          -webkit-app-region: no-drag;
+        }
+
         .button:active,
         .icon:active {
           background: hsla(0, 0%, 100%, 0.2);
