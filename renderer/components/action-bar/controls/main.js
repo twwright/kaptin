@@ -9,13 +9,14 @@ import {
   ApplicationsIcon,
   FullscreenIcon,
   ExitFullscreenIcon,
-  CancelIcon
+  CancelIcon,
+  GalleryIcon
 } from '../../../vectors';
 import {connect, ActionBarContainer, CropperContainer} from '../../../containers';
 import remote from '../../../utils/remote';
 
-// The bar's six controls (close, crop, window | record | full screen, more) sit at even gaps: each
-// half spaces its icons evenly, and action-bar/index.js sizes the halves 3:2 so the gaps match.
+// The bar's controls (close, crop, window | record | full screen, recordings, more) sit at even gaps:
+// each half spaces its three icons evenly, and action-bar/index.js sizes the halves to match.
 // (Kap used fixed margins of 32, 64, 56 and 64 px, which left them uneven.)
 const mainStyle = css`
   .main {
@@ -79,6 +80,15 @@ MainControls.Left = connect(
 )(Left);
 
 class Right extends React.Component {
+  // The folder Save to Disk uses (Preferences › Save to). Opening it closes the capture screen.
+  openRecordings = async () => {
+    const {settings} = remote.require('./common/settings');
+    const directory = settings.get('kapturesDir');
+    await remote.require('make-dir')(directory);
+    await remote.shell.openPath(directory);
+    remote.getCurrentWindow().close();
+  };
+
   onCogMenuClick = async () => {
     const cogMenu = await remote.require('./menus/cog').getCogMenu();
     cogMenu.popup();
@@ -96,12 +106,19 @@ class Right extends React.Component {
               <FullscreenIcon tabIndex={advanced ? -1 : 0} onClick={enterFullscreen}/>
           }
         </div>
+        <div className="icon-slot" title="Show recordings in Finder">
+          <GalleryIcon tabIndex={advanced ? -1 : 0} onClick={this.openRecordings}/>
+        </div>
         <IconMenu isMenu icon={MoreIcon} tabIndex={advanced ? -1 : 0} onOpen={this.onCogMenuClick}/>
         <style jsx>{mainStyle}</style>
         <style jsx>{`
-          .fullscreen {
+          .fullscreen,
+          .icon-slot {
             width: 24px;
             height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
           }
         `}</style>
       </div>

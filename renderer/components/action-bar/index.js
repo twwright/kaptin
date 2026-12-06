@@ -93,16 +93,16 @@ class ActionBar extends React.Component {
               transition: flex 0.3s var(--ease-out), margin 0.3s var(--ease-out);
             }
 
-            /* Three icons on the left, two on the right: size the halves by their icons (24 px each) plus
-               equal shares of the free space, so every gap in the bar is the same. The record button's
-               64 px slot has 9 px either side of the 46 px button, which the -9 px margins take back. */
+            /* Three icons a side: equal halves keep the record button centred, and the -9 px margins take
+               back the 9 px either side of the 46 px button in its 64 px slot, so every gap in the bar
+               is the same. */
             .action-bar:not(.is-advanced) .actions.left {
-              flex: 4 1 72px;
+              flex: 1 1 72px;
               margin-right: -9px;
             }
 
             .action-bar:not(.is-advanced) .actions.right {
-              flex: 3 1 48px;
+              flex: 1 1 72px;
               margin-left: -9px;
             }
 

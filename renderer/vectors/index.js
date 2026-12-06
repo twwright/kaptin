@@ -1,6 +1,7 @@
 import ApplicationsIcon from './applications';
 import BackIcon from './back';
 import CropIcon from './crop';
+import GalleryIcon from './gallery';
 import DropdownArrowIcon from './dropdown-arrow';
 import FullscreenIcon from './fullscreen';
 import LinkIcon from './link';
@@ -29,6 +30,7 @@ export {
   ApplicationsIcon,
   BackIcon,
   CropIcon,
+  GalleryIcon,
   DropdownArrowIcon,
   FullscreenIcon,
   LinkIcon,
