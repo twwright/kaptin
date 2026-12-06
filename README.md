@@ -26,7 +26,7 @@ Kaptin is a fork of [Kap](https://github.com/wulkano/kap) 3.6.0 by Wulkano. Kap 
 
 **Private.** Kap's Sentry error reporting, analytics switch and auto-updater are gone. Kaptin sends nothing anywhere. Errors are logged locally and can be copied from the error dialog.
 
-**Easy to switch.** On first launch Kaptin copies your Kap preferences and installed plugins; Kap's own files are left alone. Kap plugins keep working: Kaptin reports a 3.x version for plugin compatibility, and handles both `kaptin://` and `kap://` links.
+**Easy to switch.** On first launch Kaptin copies your Kap preferences and installed plugins; Kap's own files are left alone. Kap plugins keep working: Kaptin is version 1.0 but tells plugins it is Kap 3.7.0, and handles both `kaptin://` and `kap://` links.
 
 ## Use
 

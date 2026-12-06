@@ -1,7 +1,7 @@
 {
   "name": "kaptin",
   "productName": "Kaptin",
-  "version": "3.7.0",
+  "version": "1.0.0",
   "description": "A native Apple silicon screen recorder, forked from Kap",
   "license": "MIT",
   "author": {

@@ -20,7 +20,6 @@ type PackageJson = {
 
 export class Plugins extends EventEmitter {
   yarnBin = path.join(__dirname, '../../node_modules/yarn/bin/yarn.js');
-  appVersion = app.getVersion();
   pluginsDir = path.join(app.getPath('userData'), 'plugins');
   builtInDir = path.join(__dirname, 'built-in');
   packageJsonPath = path.join(this.pluginsDir, 'package.json');

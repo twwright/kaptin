@@ -9,6 +9,7 @@ import {showError} from '../utils/errors';
 import PluginConfig from './config';
 import Store from 'electron-store';
 import {windowManager} from '../windows/manager';
+import {KAP_COMPATIBLE_VERSION} from './kap-version';
 
 export const recordPluginServiceState = new Store<Record<string, boolean>>({
   name: 'record-plugin-state',
@@ -31,7 +32,7 @@ class BasePlugin {
   }
 
   get isCompatible() {
-    return semver.satisfies(app.getVersion(), this.kapVersion ?? '*') && macosVersion.is(this.macosVersion ?? '*');
+    return semver.satisfies(KAP_COMPATIBLE_VERSION, this.kapVersion ?? '*') && macosVersion.is(this.macosVersion ?? '*');
   }
 
   get repoUrl() {

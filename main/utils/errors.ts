@@ -7,6 +7,7 @@ import macosRelease from './macos-release';
 
 import {windowManager} from '../windows/manager';
 import {InstalledPlugin} from '../plugins/plugin';
+import {KAP_COMPATIBLE_VERSION} from '../plugins/kap-version';
 
 const ERRORS_TO_IGNORE = [
   /net::ERR_CONNECTION_TIMED_OUT/,
@@ -25,7 +26,7 @@ const release = macosRelease();
 
 const getIssueBody = (title: string, errorStack: string) => `
 **macOS version:**    ${release.name} (${release.version})
-**Kaptin version:**   ${app.getVersion()} (Kap-compatible)
+**Kaptin version:**   ${app.getVersion()} (plugins: Kap ${KAP_COMPATIBLE_VERSION})
 
 \`\`\`
 ${title}
