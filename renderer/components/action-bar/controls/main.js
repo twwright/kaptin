@@ -14,12 +14,16 @@ import {
 import {connect, ActionBarContainer, CropperContainer} from '../../../containers';
 import remote from '../../../utils/remote';
 
+// The bar's six controls (close, crop, window | record | full screen, more) sit at even gaps: each
+// half spaces its icons evenly, and action-bar/index.js sizes the halves 3:2 so the gaps match.
+// (Kap used fixed margins of 32, 64, 56 and 64 px, which left them uneven.)
 const mainStyle = css`
   .main {
     height: 64px;
     display: flex;
     flex: 1;
     align-items: center;
+    justify-content: space-evenly;
   }
 `;
 
@@ -39,8 +43,7 @@ class Left extends React.Component {
 
     return (
       <div className="main">
-        {/* Kap only closed on Escape or the menu bar icon; this gives the capture screen a visible way out. */}
-        <div className="close" title="Close (Esc)">
+        <div className="icon-slot" title="Close (Esc)">
           <CancelIcon tabIndex={advanced ? -1 : 0} onClick={() => remote.getCurrentWindow().close()}/>
         </div>
         <div className="crop">
@@ -49,18 +52,8 @@ class Left extends React.Component {
         <IconMenu isMenu icon={ApplicationsIcon} tabIndex={advanced ? -1 : 0} active={Boolean(selectedApp)} onOpen={this.openWindowsMenu}/>
         <style jsx>{mainStyle}</style>
         <style jsx>{`
-          .close {
-            margin-left: 14px;
-            width: 24px;
-            height: 24px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-          }
-
+          .icon-slot,
           .crop {
-            margin-left: 18px;
-            margin-right: 64px;
             width: 24px;
             height: 24px;
             display: flex;
@@ -107,8 +100,7 @@ class Right extends React.Component {
         <style jsx>{mainStyle}</style>
         <style jsx>{`
           .fullscreen {
-            margin-left: 56px;
-            margin-right: 64px;
+            width: 24px;
             height: 24px;
           }
         `}</style>

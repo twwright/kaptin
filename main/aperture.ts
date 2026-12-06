@@ -14,6 +14,7 @@ import {InstalledPlugin} from './plugins/plugin';
 import {RecordService, RecordServiceHook} from './plugins/service';
 import {getCurrentDurationStart, getOverallDuration, setCurrentDurationStart, setOverallDuration} from './utils/track-duration';
 import {loadAperture} from './utils/aperture-module';
+import {hasScreenCaptureAccess, ensureScreenCapturePermissions} from './common/system-permissions';
 
 type ApertureRecorder = Awaited<ReturnType<typeof loadAperture>>['recorder'];
 type ApertureRecordingOptions = Parameters<ApertureRecorder['startRecording']>[0];
@@ -60,6 +61,17 @@ const callPlugins = async (method: RecordServiceHook) => Promise.all(recordingPl
     }
   }
 }));
+
+// Without Screen Recording access, AVFoundation fails with a bare "Cannot Record" (-11805). Bring up the
+// permission card for that instead of showing the raw recorder error.
+const reportRecordingError = (error: any) => {
+  if (!hasScreenCaptureAccess()) {
+    ensureScreenCapturePermissions();
+    return;
+  }
+
+  showError(error, {title: 'Recording error', plugin: undefined});
+};
 
 const cleanup = async () => {
   windowManager.cropper?.close();
@@ -172,7 +184,7 @@ export const startRecording = async (options: StartRecordingOptions) => {
     });
   } catch (error) {
     track('recording/stopped/error');
-    showError(error as any, {title: 'Recording error', plugin: undefined});
+    reportRecordingError(error);
     past = undefined;
     cleanup();
     return;
@@ -196,7 +208,7 @@ export const startRecording = async (options: StartRecordingOptions) => {
     // Make sure it doesn't catch the error of ending the recording
     if (past) {
       track('recording/stopped/error');
-      showError(error, {title: 'Recording error', plugin: undefined});
+      reportRecordingError(error);
       past = undefined;
       cleanup();
     }
@@ -223,7 +235,7 @@ export const stopRecording = async () => {
     setCurrentDurationStart(0);
   } catch (error) {
     track('recording/stopped/error');
-    showError(error as any, {title: 'Recording error', plugin: undefined});
+    reportRecordingError(error);
     cleanup();
     return;
   }
@@ -259,7 +271,7 @@ export const stopRecordingWithNoEdit = async () => {
     setCurrentDurationStart(0);
   } catch (error) {
     track('recording/quit/error');
-    showError(error as any, {title: 'Recording error', plugin: undefined});
+    reportRecordingError(error);
     cleanup();
     return;
   }
@@ -289,7 +301,7 @@ export const pauseRecording = async () => {
     console.log(`Paused recording after ${(Date.now() - past) / 1000}s`);
   } catch (error) {
     track('recording/paused/error');
-    showError(error as any, {title: 'Recording error', plugin: undefined});
+    reportRecordingError(error);
     cleanup();
   }
 };
@@ -310,7 +322,7 @@ export const resumeRecording = async () => {
     console.log(`Resume recording after ${(Date.now() - past) / 1000}s`);
   } catch (error) {
     track('recording/resumed/error');
-    showError(error as any, {title: 'Recording error', plugin: undefined});
+    reportRecordingError(error);
     cleanup();
   }
 };

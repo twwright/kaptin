@@ -41,13 +41,13 @@ class ActionBar extends React.Component {
         className={className}
         onMouseDown={startMoving}
       >
-        <div className="actions">
+        <div className="actions left">
           <div className="main"><MainControls.Left/></div>
           <div className="advanced"><AdvancedControls.Left/></div>
         </div>
         <RecordButton
           cropperExists={Boolean(cropperWidth && cropperHeight)}/>
-        <div className="actions">
+        <div className="actions right">
           <div className="main"><MainControls.Right/></div>
           <div className="advanced"><AdvancedControls.Right/></div>
         </div>
@@ -90,6 +90,20 @@ class ActionBar extends React.Component {
               flex: 1;
               height: 64px;
               width: 200px;
+              transition: flex 0.3s var(--ease-out), margin 0.3s var(--ease-out);
+            }
+
+            /* Three icons on the left, two on the right: size the halves by their icons (24 px each) plus
+               equal shares of the free space, so every gap in the bar is the same. The record button's
+               64 px slot has 9 px either side of the 46 px button, which the -9 px margins take back. */
+            .action-bar:not(.is-advanced) .actions.left {
+              flex: 4 1 72px;
+              margin-right: -9px;
+            }
+
+            .action-bar:not(.is-advanced) .actions.right {
+              flex: 3 1 48px;
+              margin-left: -9px;
             }
 
             .main,
